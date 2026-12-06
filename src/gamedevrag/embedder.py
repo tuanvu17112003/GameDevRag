@@ -26,10 +26,14 @@ def _build_ort_session(model_path: Path, *, prefer_cuda: bool = True):
         try:
             if hasattr(ort, "preload_dlls"):
                 ort.preload_dlls()
+            cuda_options = {
+                "arena_extend_strategy": "kSameAsRequested",
+                "cudnn_conv_algo_search": "HEURISTIC",
+            }
             sess = ort.InferenceSession(
                 str(model_path),
                 sess_options=so,
-                providers=["CUDAExecutionProvider", "CPUExecutionProvider"],
+                providers=[("CUDAExecutionProvider", cuda_options), "CPUExecutionProvider"],
             )
             if "CUDAExecutionProvider" in sess.get_providers():
                 return sess, True
@@ -60,8 +64,9 @@ class HashEmbedder:
 
 
 class OnnxBGEEmbedder:
-    """Local multilingual BAAI/bge-m3 ONNX embedder (1024-dim, EN+VI, auto CUDA/CPU)."""
+    """Local multilingual BAAI/bge-m3 ONNX embedder (1024-dim, EN+VI, FP16/FP32 CUDA or INT8 CPU)."""
 
+    FP16_FILE = "onnx/model_fp16.onnx"
     FP32_FILE = "onnx/model.onnx"
     INT8_FILE = "onnx/model_int8.onnx"
     TOKENIZER_FILE = "tokenizer.json"
@@ -72,14 +77,19 @@ class OnnxBGEEmbedder:
 
         self.model_dir = Path(model_dir)
         tok_path = self.model_dir / self.TOKENIZER_FILE
+        fp16_path = self.model_dir / self.FP16_FILE
         fp32_path = self.model_dir / self.FP32_FILE
         int8_path = self.model_dir / self.INT8_FILE
 
         device_pref = os.environ.get("GAMEDEV_ORT_DEVICE", "auto").strip().lower()
+        precision_pref = os.environ.get("GAMEDEV_ORT_PRECISION", "auto").strip().lower()
         prefer_cuda = device_pref != "cpu"
         has_cuda = prefer_cuda and "CUDAExecutionProvider" in ort.get_available_providers()
 
-        if has_cuda and fp32_path.exists():
+        if has_cuda and precision_pref != "fp32" and fp16_path.exists():
+            chosen = fp16_path
+            variant = "fp16-cuda"
+        elif has_cuda and fp32_path.exists():
             chosen = fp32_path
             variant = "fp32-cuda"
         elif int8_path.exists():
@@ -89,10 +99,13 @@ class OnnxBGEEmbedder:
         elif fp32_path.exists():
             chosen = fp32_path
             variant = "fp32"
+        elif fp16_path.exists():
+            chosen = fp16_path
+            variant = "fp16"
         else:
             raise FileNotFoundError(
                 f"Missing bge-m3 ONNX files under {self.model_dir}. "
-                f"Expected {self.FP32_FILE} or {self.INT8_FILE}."
+                f"Expected {self.FP16_FILE}, {self.FP32_FILE}, or {self.INT8_FILE}."
             )
         if not tok_path.exists():
             raise FileNotFoundError(f"Missing tokenizer.json under {self.model_dir}")

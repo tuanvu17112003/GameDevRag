@@ -11,8 +11,8 @@ Hệ thống RAG + MCP chạy **local-first (Zero-Docker)** chuyên sâu cho ph�
 ## Số liệu kho tri thức & Kết quả kiểm chứng
 
 - **Tổng kho index:** `1.341` documents (`34` playbooks, `69` curated, `1.238` evidence), `12.815` chunks (`100%` parity giữa SQLite, FTS5 và LanceDB; `0` code fence bị gãy), `298` pitfalls có cấu trúc (`124` trong Playbooks), `7` ảnh tham chiếu Pixel Art tại `assets/references/`.
-- **Embedding & Retrieval local:** `BAAI/bge-m3` ONNX (`CUDAExecutionProvider` trên GPU hoặc `CPUExecutionProvider`), kết hợp `SQLite FTS5 BM25` + `Bilingual VI/EN Expander` (bảo toàn tiếng Việt có dấu) + **Hybrid RRF** + cảnh báo ngoài phạm vi (`low_confidence`, `confidence_warning`, `vector_similarity`).
-- **Bộ kiểm thử tự động (`pytest -v`):** **`20 passed`** (bao gồm guardrail, bilingual expander, FTS5 fuzz, cân bằng code fence, `UnityDocs` 6000.3, bounds `read_document`, và thread-safe MCP warm-up).
+- **Embedding & Retrieval local:** `BAAI/bge-m3` ONNX (`FP16` trên `CUDAExecutionProvider` với `kSameAsRequested` giúp giữ parity `>=0.99999` so với FP32 và tiết kiệm `~2.1 GiB` VRAM, hoặc `INT8` trên `CPU` chỉ `0 MB` VRAM), kết hợp `SQLite FTS5 BM25` + `Bilingual VI/EN Expander` (bảo toàn tiếng Việt có dấu) + **Hybrid RRF** + cảnh báo ngoài phạm vi (`low_confidence`, `confidence_warning`, `vector_similarity`).
+- **Bộ kiểm thử tự động (`pytest -v`):** **`21 passed`** (bao gồm guardrail, bilingual expander, FTS5 fuzz, cân bằng code fence, `UnityDocs` 6000.3, bounds `read_document`, thread-safe MCP warm-up, và FP16/FP32 cosine parity).
 - **Kết quả benchmark (`eval/run_eval.py`, 51 câu):**
   - `playbook` (`n=35` câu tiếng Việt triệu chứng/kiến trúc): **hit@1 `35/35 (100%)`**, **hit@3 `35/35 (100%)`**, **MRR `1.000`**
   - `unity_api` (`n=6` câu `6000.3` API & Package): **hit@1 `6/6 (100%)`**, **MRR `1.000`**
@@ -43,7 +43,7 @@ pip install -e ".[dev]"
 
 ### 2. Chuẩn bị model embedding & dựng chỉ mục
 
-- Đặt model `BAAI/bge-m3` định dạng ONNX vào `models/bge-m3-onnx/` (gồm `tokenizer.json` và file ONNX trong `models/bge-m3-onnx/onnx/model.onnx` hoặc `model.onnx`). Nếu chạy nhẹ không cần tải model, dùng `--embedder hash` (CLI) hoặc đặt `GAMEDEV_EMBEDDER=hash`.
+- Đặt model `BAAI/bge-m3` định dạng ONNX vào `models/bge-m3-onnx/` (`tokenizer.json` + ưu tiên `onnx/model_fp16.onnx` cho GPU nhẹ VRAM hoặc `onnx/model.onnx` / `onnx/model_int8.onnx`). Nếu chạy nhẹ không cần tải model, dùng `--embedder hash` (CLI) hoặc đặt `GAMEDEV_EMBEDDER=hash`.
 - Tùy chọn trỏ tới cơ sở dữ liệu `UnityDocs` (`unity.sqlite3`) nếu đặt ngoài vị trí mặc định:
 
 ```powershell
@@ -69,6 +69,8 @@ $env:GAMEDEV_UNITY_DOCS_DB = "D:\path\to\UnityDocs\data\unity.sqlite3"
 | `GAMEDEV_MODELS_DIR` | `models` | Thư mục chứa model ONNX local |
 | `GAMEDEV_UNITY_DOCS_DB` | `H:/TestAI/UnityDocs/data/unity.sqlite3` | Đường dẫn file `unity.sqlite3` (chỉ đọc) |
 | `GAMEDEV_EMBEDDER` | `bge-m3-onnx` | Ghi đè embedder (`bge-m3-onnx` \| `hash`) |
+| `GAMEDEV_ORT_DEVICE` | `auto` | Chọn thiết bị ONNX (`auto` \| `cpu` — `cpu` dùng `model_int8.onnx`, `0 MB` VRAM) |
+| `GAMEDEV_ORT_PRECISION` | `auto` | Độ chính xác GPU (`auto` ưu tiên `FP16` nhẹ VRAM \| `fp32`) |
 
 ---
 
@@ -90,7 +92,7 @@ Server sử dụng giao thức `stdio` (`python -m gamedevrag.mcp_server.server`
 ## Lệnh CLI thường dùng
 
 ```powershell
-# Chạy toàn bộ test suite (20 tests)
+# Chạy toàn bộ test suite (21 tests)
 .\.venv\Scripts\pytest.exe -v
 
 # Kiểm tra guardrails Unity 6000.3 trên Playbooks (34/34)

@@ -11,6 +11,7 @@ import pytest
 from gamedevrag import cli
 from gamedevrag.bilingual import expand_bilingual_query
 from gamedevrag.config import load_settings
+from gamedevrag.embedder import OnnxBGEEmbedder
 from gamedevrag.mcp_server import server as mcp_server
 from gamedevrag.references import get_design_reference
 from gamedevrag.models import ChunkRecord, DocumentRecord, GuardrailIssue, SectionRecord
@@ -306,3 +307,27 @@ def test_live_qa_regressions_against_built_indexes() -> None:
             assert rb_hits and "Rigidbody2D-linearVelocity" in rb_hits[0]["symbol"]
     finally:
         eng.close()
+
+
+def test_onnx_embedder_prefers_fp16_on_cuda_and_preserves_cosine_parity(monkeypatch: pytest.MonkeyPatch) -> None:
+    model_dir = load_settings().models_dir / "bge-m3-onnx"
+    fp16_file = model_dir / "onnx" / "model_fp16.onnx"
+    fp32_file = model_dir / "onnx" / "model.onnx"
+    if not (fp16_file.exists() and fp32_file.exists()):
+        pytest.skip("Both FP16 and FP32 bge-m3 ONNX models required for parity test")
+
+    monkeypatch.delenv("GAMEDEV_ORT_DEVICE", raising=False)
+    monkeypatch.delenv("GAMEDEV_ORT_PRECISION", raising=False)
+    emb_fp16 = OnnxBGEEmbedder(model_dir)
+    if "cuda" not in emb_fp16.name:
+        pytest.skip("CUDAExecutionProvider unavailable")
+    assert emb_fp16.name == "bge-m3-onnx-fp16-cuda"
+    v_fp16 = emb_fp16.embed(["lam sao de nhan vat dash qua ho sau ma khong ket"])[0]
+    del emb_fp16
+
+    monkeypatch.setenv("GAMEDEV_ORT_PRECISION", "fp32")
+    emb_fp32 = OnnxBGEEmbedder(model_dir)
+    assert emb_fp32.name == "bge-m3-onnx-fp32-cuda"
+    v_fp32 = emb_fp32.embed(["lam sao de nhan vat dash qua ho sau ma khong ket"])[0]
+    cos = sum(a * b for a, b in zip(v_fp16, v_fp32))
+    assert cos >= 0.9999
