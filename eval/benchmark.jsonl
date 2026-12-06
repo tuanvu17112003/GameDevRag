@@ -1,0 +1,49 @@
+{"id": "pb01", "mode": "playbook", "query": "nhân vật đi chéo nhanh hơn và hay bị kẹt góc tường tilemap", "expect_doc": "pb_movement_2d_topdown_controller"}
+{"id": "pb02", "mode": "playbook", "query": "đầu nhân vật lúc che lúc khuất trước cây khi sắp xếp chiều sâu Y", "expect_doc": "pb_tilemap_ysort_camera_pixel_perfect"}
+{"id": "pb03", "mode": "playbook", "query": "tổ chức asmdef layer collision matrix và boot scene ngày 0", "expect_doc": "pb_day0_foundation_layers_asmdef"}
+{"id": "pb04", "mode": "playbook", "query": "ScriptableObject bị giữ nguyên máu bằng 0 sau khi thoát Play Mode", "expect_doc": "pb_scriptableobject_architecture_events"}
+{"id": "pb05", "mode": "playbook", "query": "làm sao bắn hàng trăm viên đạn không bị giật lag GC spike trong Unity 6", "expect_doc": "pb_object_pooling_and_zero_gc"}
+{"id": "pb06", "mode": "playbook", "query": "cho phép người chơi đổi phím rebind và đổi glyph tay cầm bàn phím", "expect_doc": "pb_input_system_rebinding_and_glyphs"}
+{"id": "pb07", "mode": "playbook", "query": "cửa bật lò xo băng chuyền và Rigidbody2D.Slide cho controller", "expect_doc": "pb_physics2d_joints_effectors_traps"}
+{"id": "pb08", "mode": "playbook", "query": "RuleTile bị vỡ góc tường hoặc chọn giữa LDtk và Tile Palette", "expect_doc": "pb_rule_tiles_ldtk_tiled_pipeline"}
+{"id": "pb09", "mode": "playbook", "query": "hành lang dungeon rộng bao nhiêu tile để không bị kẹt và khóa không softlock", "expect_doc": "pb_topdown_level_metrics_and_dungeons"}
+{"id": "pb10", "mode": "playbook", "query": "sinh map dungeon ngẫu nhiên kết hợp phòng dựng tay và kiểm tra thông đường", "expect_doc": "pb_procedural_2d_dungeons_and_biomes"}
+{"id": "pb11", "mode": "playbook", "query": "một nhát chém kiếm trừ máu quái 5 lần và thiếu i-frames bất tử", "expect_doc": "pb_combat_2d_melee_hitbox_hurtbox"}
+{"id": "pb12", "mode": "playbook", "query": "bắn đạn theo con trỏ chuột bị lệch tâm và súng lật ngược sang trái", "expect_doc": "pb_combat_projectiles_aiming_spread"}
+{"id": "pb13", "mode": "playbook", "query": "hitstop khựng đòn flash trắng và rung màn hình không gây chóng mặt", "expect_doc": "pb_game_feel_hitstop_shake_juice"}
+{"id": "pb14", "mode": "playbook", "query": "quái bị dồn cục một chỗ và NavMeshAgent làm sprite 2D biến mất", "expect_doc": "pb_enemy_ai_fsm_context_steering"}
+{"id": "pb15", "mode": "playbook", "query": "thiết kế boss nhiều phase có telegraph công bằng và khoảng hở phản công", "expect_doc": "pb_boss_design_phases_and_telegraphs"}
+{"id": "pb16", "mode": "playbook", "query": "companion pet đi theo bị kẹt sau tường hoặc chặn lối đi của người chơi", "expect_doc": "pb_companion_follower_and_pet_ai"}
+{"id": "pb17", "mode": "playbook", "query": "kiến trúc hệ thống skill ability cooldown và chống spam 1 chiêu mạnh nhất", "expect_doc": "pb_skill_ability_system_data_driven"}
+{"id": "pb18", "mode": "playbook", "query": "hệ thống nguyên tố status effect stack refresh và ma trận phản ứng", "expect_doc": "pb_elemental_status_reaction_matrix"}
+{"id": "pb19", "mode": "playbook", "query": "công thức giáp hyperbolic tránh bug 1 sát thương và cân bằng HTK", "expect_doc": "pb_rpg_stats_damage_formulas_balance"}
+{"id": "pb20", "mode": "playbook", "query": "lạm phát vàng trong shop và chặn lỗ hổng chế đồ bán lời vô hạn", "expect_doc": "pb_economy_crafting_and_loot_sinks"}
+{"id": "pb21", "mode": "playbook", "query": "túi đồ inventory drag drop hotbar và item rơi ra đất bị nhặt lại ngay", "expect_doc": "pb_inventory_hotbar_and_item_drops"}
+{"id": "pb22", "mode": "playbook", "query": "hệ thống quest không bị kẹt khi dọn dungeon trước và hội thoại Ink Yarn", "expect_doc": "pb_quest_state_machine_and_dialogue"}
+{"id": "pb23", "mode": "playbook", "query": "lưu game bằng JSON an toàn không dùng BinaryFormatter và tránh hỏng file", "expect_doc": "pb_save_load_json_atomic_persistence"}
+{"id": "pb24", "mode": "playbook", "query": "sprite bị tối đen trong URP Light 2D và cấu hình ShadowCaster2D", "expect_doc": "pb_urp_2d_lighting_shadows_shaders"}
+{"id": "pb25", "mode": "playbook", "query": "idle animation tự quay mặt xuống dưới và kẹt animation khi đang chém", "expect_doc": "pb_animation_2d_blend_trees_and_events"}
+{"id": "pb26", "mode": "playbook", "query": "thanh trượt volume AudioMixer không nhỏ đi và tiếng xu nhặt bị rè", "expect_doc": "pb_audio_mixer_pooling_adaptive_music"}
+{"id": "pb27", "mode": "playbook", "query": "tối ưu Canvas UI RPG chọn uGUI hay UI Toolkit và giữ focus tay cầm", "expect_doc": "pb_ui_ugui_vs_uitoolkit_rpg_hud"}
+{"id": "pb28", "mode": "playbook", "query": "font tiếng Việt TextMeshPro bị ô vuông và pseudo-localization kiểm tra tràn chữ", "expect_doc": "pb_localization_vietnamese_tmp_accessibility"}
+{"id": "pb29", "mode": "playbook", "query": "tránh mixel lỗi pillow shading và chọn bảng màu hue shifting pixel art", "expect_doc": "pb_pixel_art_resolution_mixels_palettes"}
+{"id": "pb30", "mode": "playbook", "query": "phối cảnh 3/4 top down chu kỳ chạy 6 frame smear 50ms và extrude tile 1px", "expect_doc": "pb_pixel_art_characters_tiles_aseprite"}
+{"id": "pb31", "mode": "playbook", "query": "thay Resources bằng Addressables đo Memory Profiler và viết unit test NUnit", "expect_doc": "pb_profiling_memory_and_unit_tests"}
+{"id": "pb32", "mode": "playbook", "query": "cấu hình Git LFS Force Text cho Unity và chứng minh Vertical Slice", "expect_doc": "pb_git_lfs_gameci_vertical_slice"}
+{"id": "pb33", "mode": "playbook", "query": "chuẩn bị checklist Steam Deck Verified và khai báo AI Content Survey", "expect_doc": "pb_steamworks_deck_verified_and_launch"}
+{"id": "api01", "mode": "unity_api", "query": "Rigidbody2D.linearVelocity", "expect_url_contains": "linearVelocity"}
+{"id": "api02", "mode": "unity_api", "query": "CompositeCollider2D", "expect_url_contains": "CompositeCollider2D"}
+{"id": "api03", "mode": "unity_api", "query": "MaterialPropertyBlock", "expect_url_contains": "MaterialPropertyBlock"}
+{"id": "api04", "mode": "unity_api", "query": "InputAction rebinding", "kind": "package", "product": "com.unity.inputsystem", "expect_url_contains": "inputsystem"}
+{"id": "api05", "mode": "unity_api", "query": "CinemachinePositionComposer", "kind": "package", "product": "com.unity.cinemachine", "expect_url_contains": "CinemachinePositionComposer"}
+{"id": "api06", "mode": "unity_api", "query": "Tilemap.SetTilesBlock", "expect_url_contains": "SetTilesBlock"}
+{"id": "pf01", "mode": "pitfall", "query": "diagonal movement faster 1.414x", "expect_contains": "ClampMagnitude"}
+{"id": "pf02", "mode": "pitfall", "query": "NavMeshAgent sprite vanishes 2D", "expect_contains": "NavMeshPlus"}
+{"id": "pf03", "mode": "pitfall", "query": "tile bleed hairline seams between floor tiles", "expect_contains": "extrude"}
+{"id": "pf04", "mode": "pitfall", "query": "subtractive armor cliff damage 1", "expect_contains": "hyperbolic"}
+{"id": "pf05", "mode": "pitfall", "query": "BinaryFormatter save file", "expect_contains": "JsonUtility"}
+{"id": "pf06", "mode": "pitfall", "query": "pillow shading radial gradient band", "expect_contains": "light"}
+{"id": "ev01", "mode": "evidence", "query": "Celeste coyote time jump buffering forgiveness", "expect_contains": "coyote"}
+{"id": "ev02", "mode": "evidence", "query": "Dead Cells hybrid procedural level design rooms", "expect_contains": "Dead Cells"}
+{"id": "ev03", "mode": "evidence", "query": "Context Steering obstacle avoidance enemy AI", "expect_contains": "steering"}
+{"id": "ev04", "mode": "evidence", "query": "Aseprite CLI sprite sheet export layer tag", "expect_contains": "aseprite"}

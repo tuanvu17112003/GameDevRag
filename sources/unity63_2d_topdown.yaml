@@ -1,0 +1,14 @@
+# Declarative Source Manifest for future incremental updates (Unity 6000.3 2D Top-Down)
+# Run: gamedev-rag ingest-manifest sources/unity63_2d_topdown.yaml
+
+sources:
+  - doc_id: ref_unity63_rigidbody2d_slide
+    title: "Unity 6.3 Manual: Rigidbody2D.Slide"
+    source_type: docs
+    tier: evidence
+    domain: movement_physics
+    engine_scope: unity
+    unity_version: "6000.3"
+    trust_tier: 0
+    evidence_type: official_doc
+    url: "https://docs.unity.com/en-us/engine/6000.3/manual/unity2d/2d-physics/rigidbody-2d/rigidbody-2d-slide.md"

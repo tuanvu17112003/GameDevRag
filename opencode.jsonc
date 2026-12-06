@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "gamedev-rag": {
+        "type": "local",
+        "command": [
+          "H:/TestAI/GameDevRag/.venv/Scripts/python.exe",
+          "-m",
+          "gamedevrag.mcp_server.server"
+        ],
+        "cwd": "H:/TestAI/GameDevRag"
+      }
+    }
+  }
+}

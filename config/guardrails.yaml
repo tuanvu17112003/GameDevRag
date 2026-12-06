@@ -1,0 +1,103 @@
+# Guardrails kiểm tra tính tương thích Unity 6000.3 và anti-patterns 2D Top-Down.
+# Các dòng nằm trong ngữ cảnh cảnh báo/pitfall (vd: "không dùng", "deprecated", "instead of")
+# được coi là tài liệu cảnh báo hợp lệ chứ không phải code vi phạm.
+
+warning_context_markers:
+  - "deprecated"
+  - "obsolete"
+  - "legacy"
+  - "instead of"
+  - "do not use"
+  - "never use"
+  - "avoid "
+  - "anti-pattern"
+  - "pitfall"
+  - "cấm"
+  - "không dùng"
+  - "tránh dùng"
+  - "thay bằng"
+  - "bỏ dùng"
+  - "đã lỗi thời"
+  - "lỗi thời"
+  - "không an toàn"
+  - "tutorial cũ"
+  - "unity 2022"
+  - "cũ:"
+
+rules:
+  - id: U6_RB_VELOCITY
+    severity: error
+    unity_min_version: "6000.0"
+    pattern: '\b(?:rb|rigidbody|rigidbody2d|body)\w*\.velocity\b|\bRigidbody2D\.velocity\b'
+    message: "Rigidbody2D.velocity đã deprecated trong Unity 6."
+    replacement: "Dùng Rigidbody2D.linearVelocity (và linearDamping thay cho drag)."
+
+  - id: U6_RB_DRAG
+    severity: error
+    unity_min_version: "6000.0"
+    pattern: '\b(?:rb|rigidbody|rigidbody2d|body)\w*\.(?:drag|angularDrag)\b|\bRigidbody2D\.(?:drag|angularDrag)\b'
+    message: "Rigidbody2D.drag / angularDrag đã deprecated trong Unity 6."
+    replacement: "Dùng Rigidbody2D.linearDamping / angularDamping."
+
+  - id: U6_FIND_OBJECT_OF_TYPE
+    severity: error
+    unity_min_version: "6000.0"
+    pattern: '\bFindObjects?OfType\s*(?:<|\()'
+    message: "FindObjectOfType / FindObjectsOfType đã deprecated trong Unity 6."
+    replacement: "Dùng FindFirstObjectByType<T>(), FindAnyObjectByType<T>(), hoặc FindObjectsByType<T>(FindObjectsSortMode.None)."
+
+  - id: U6_CM2_VIRTUAL_CAMERA
+    severity: error
+    unity_min_version: "6000.0"
+    pattern: '\bCinemachineVirtualCamera\b|\bCinemachineFramingTransposer\b|\busing\s+Cinemachine\s*;'
+    message: "API Cinemachine v2 (CinemachineVirtualCamera / using Cinemachine;) không dùng cho Cinemachine 3 trên Unity 6."
+    replacement: "Dùng namespace Unity.Cinemachine, CinemachineCamera và CinemachinePositionComposer."
+
+  - id: U6_NONALLOC_PHYSICS2D
+    severity: warning
+    unity_min_version: "6000.0"
+    pattern: '\bPhysics2D\.(?:OverlapCircleNonAlloc|OverlapBoxNonAlloc|RaycastNonAlloc|OverlapAreaNonAlloc)\b'
+    message: "Các hàm Physics2D.*NonAlloc đã bị đánh dấu lỗi thời/thay thế."
+    replacement: "Dùng overload nhận ContactFilter2D + List<Collider2D> hoặc List<RaycastHit2D> (zero-GC chuẩn Unity 6)."
+
+  - id: U6_LEGACY_INPUT_MANAGER
+    severity: warning
+    unity_min_version: "6000.0"
+    pattern: '\bInput\.(?:GetAxis|GetAxisRaw|GetButton|GetButtonDown|GetKey|GetKeyDown|mousePosition)\b'
+    message: "Legacy Input Manager (UnityEngine.Input) không hỗ trợ rebinding/multi-device chuẩn Unity 6."
+    replacement: "Dùng New Input System (InputAction, PlayerInput, InputActionReference, Pointer.current.position)."
+
+  - id: U6_PIXEL_PERFECT_OLD_NS
+    severity: error
+    unity_min_version: "6000.0"
+    pattern: '\bUnityEngine\.U2D\.PixelPerfectCamera\b'
+    message: "Namespace UnityEngine.U2D.PixelPerfectCamera sai khi dùng URP 2D."
+    replacement: "Dùng UnityEngine.Rendering.Universal.PixelPerfectCamera trong URP."
+
+  - id: SEC_BINARY_FORMATTER
+    severity: error
+    unity_min_version: "agnostic"
+    pattern: '\bBinaryFormatter\b'
+    message: "BinaryFormatter không an toàn bảo mật và đã bị vô hiệu hóa/loại bỏ ở .NET hiện đại."
+    replacement: "Dùng JsonUtility hoặc System.Text.Json / Newtonsoft.Json với [Serializable] DTO và atomic temp-file write."
+
+  - id: PERF_RESOURCES_LOAD
+    severity: warning
+    unity_min_version: "agnostic"
+    pattern: '\bResources\.Load(?:All|Async)?\s*(?:<|\()'
+    message: "Resources.Load() làm phình bộ nhớ build và chậm khởi động."
+    replacement: "Dùng direct ScriptableObject/Prefab registry hoặc Addressables."
+
+  - id: PERF_PHYSICS2D_ALLOC
+    severity: warning
+    unity_min_version: "agnostic"
+    pattern: '\bPhysics2D\.(?:OverlapCircleAll|OverlapBoxAll|RaycastAll)\b'
+    message: "Physics2D.*All cấp phát mảng mới mỗi lần gọi, gây GC spike."
+    replacement: "Dùng overload nhận ContactFilter2D + List<T> tái sử dụng."
+
+  - id: PERF_DEBUG_LOG_HOTPATH
+    severity: warning
+    unity_min_version: "agnostic"
+    pattern: '\bCamera\.main\b'
+    message: "Gọi Camera.main lặp lại trong Update/FixedUpdate tốn chi phí tìm tag (dù đã cache một phần ở bản mới, vẫn nên cache field)."
+    replacement: "Cache Camera trong Awake() hoặc dùng Cinemachine Brain."

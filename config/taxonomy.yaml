@@ -1,0 +1,34 @@
+domains:
+  - id: foundation
+    name: "Day-0 Foundation & Unity Architecture"
+    keywords: ["asmdef", "assembly definition", "layer collision matrix", "prefab variant", "scriptableobject", "domain reload", "execution order", "boot scene", "additive scene", "monobehaviour", "thin monobehaviour", "project settings", "folder structure"]
+  - id: movement_physics
+    name: "2D Movement, Input & Physics2D"
+    keywords: ["rigidbody2d", "linearvelocity", "lineardamping", "collider2d", "compositecollider2d", "tilemapcollider2d", "capsulecollider2d", "circlecollider2d", "clampmagnitude", "fixedupdate", "physics2d", "input system", "inputaction", "playerinput", "rebinding", "effector2d", "joint2d", "contactfilter2d", "dash", "knockback", "slide"]
+  - id: camera_tilemap_sorting
+    name: "Tilemaps, Y-Sorting & 2D Camera"
+    keywords: ["tilemap", "rule tile", "ruletile", "animated tile", "tile palette", "custom axis", "y-sort", "y sort", "sortinggroup", "sorting layer", "pixel perfect camera", "pixelperfectcamera", "cinemachine", "cinemachinecamera", "cinemachinepositioncomposer", "confiner2d", "cinemachineimpulse", "ldtk", "tiled"]
+  - id: combat_feel
+    name: "Combat, Hitbox/Hurtbox & Game Feel"
+    keywords: ["hitbox", "hurtbox", "i-frame", "iframe", "invulnerability", "hitstop", "hit flash", "screenshake", "screen shake", "coyote time", "input buffering", "corner correction", "knockback", "objectpool", "object pool", "projectile", "aiming", "melee", "telegraph", "game feel", "juice"]
+  - id: ai_navigation
+    name: "Enemy AI, Pathfinding & Steering"
+    keywords: ["context steering", "navmeshplus", "navmeshsurface", "navmeshagent", "grid a*", "a-star", "pathfinding", "flow field", "finite state machine", "fsm", "behavior tree", "behaviour tree", "utility ai", "aggro", "leash", "line of sight", "companion", "attack token"]
+  - id: rpg_systems
+    name: "RPG Systems, Skills, Balance & Economy"
+    keywords: ["skill tree", "ability system", "cooldown", "status effect", "elemental", "reaction matrix", "damage formula", "hyperbolic", "xp curve", "progression", "inventory", "hotbar", "crafting", "sink and faucet", "economy", "quest", "dialogue", "ink", "yarn spinner", "faction", "save system", "jsonutility", "persistentdatapath"]
+  - id: rendering_vfx_audio
+    name: "URP 2D Lighting, Shaders, VFX & Audio"
+    keywords: ["light 2d", "light2d", "renderer 2d", "renderer2ddata", "sprites-lit-default", "shadowcaster2d", "shader graph", "rendergraph", "materialpropertyblock", "particle system", "trailrenderer", "linerenderer", "audiomixer", "audiosource", "adaptive music", "fmod", "wwise", "ducking"]
+  - id: ui_ux_localization
+    name: "UI Toolkit, uGUI, HUD & Localization"
+    keywords: ["ui toolkit", "uidocument", "uixml", "ugui", "canvasscaler", "recttransform", "eventsystem", "inputsystemuiinputmodule", "textmeshprougui", "tmp_text", "minimap", "tooltip", "accessibility", "localization", "pseudo-localization", "gamepad focus", "safearea"]
+  - id: pixel_art_pipeline
+    name: "Pixel Art, Aseprite & 2D Asset Pipeline"
+    keywords: ["pixel art", "aseprite", "aseprite importer", "psd importer", "spriteshape", "sprite atlas", "spriteatlas", "point filter", "mixel", "hue shifting", "pillow shading", "banding", "sel-out", "blob-47", "wang-16", "dual-grid", "extrude", "1px bleed", "sub-pixel", "smear frame", "walk cycle", "sprite stacking"]
+  - id: production_shipping
+    name: "Production, Profiling, Testing & Steam Shipping"
+    keywords: ["profiler", "memory profiler", "frame debugger", "renderdoc", "tracy", "nunit", "test framework", "addressables", "git lfs", "force text", "gameci", "vertical slice", "scope management", "playtesting", "postmortem", "steamworks", "steam deck", "steam input", "content survey", "ai disclosure", "wishlist"]
+  - id: level_world_design
+    name: "Level, Dungeon & World Design"
+    keywords: ["level design", "spatial metrics", "dungeon", "procedural generation", "random walk", "bsp", "wfc", "wave function collapse", "biome", "whittaker", "loop-back", "lock and key", "puzzle dependency", "environmental storytelling", "poi"]
