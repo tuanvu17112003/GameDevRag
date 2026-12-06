@@ -462,7 +462,7 @@ class SQLiteStore:
                    c.unity_version, c.trust_tier, c.validation_status, c.heading,
                    c.symbols_text, c.content, c.chunk_order, c.source_url, c.warnings_json,
                    d.title AS doc_title, d.author, d.published_at, d.evidence_type,
-                   d.scale_context, d.metadata_json,
+                   d.scale_context, d.render_pipeline, d.metadata_json,
                    bm25(chunks_fts, 3.0, 8.0, 1.0) AS fts_rank
             FROM chunks_fts
             JOIN chunks c ON c.chunk_id = chunks_fts.chunk_id
@@ -497,7 +497,7 @@ class SQLiteStore:
                    c.unity_version, c.trust_tier, c.validation_status, c.heading,
                    c.symbols_text, c.content, c.chunk_order, c.source_url, c.warnings_json,
                    d.title AS doc_title, d.author, d.published_at, d.evidence_type,
-                   d.scale_context, d.metadata_json
+                   d.scale_context, d.render_pipeline, d.metadata_json
             FROM chunks c
             JOIN documents d ON d.doc_id = c.doc_id
             WHERE c.chunk_id IN ({placeholders})
@@ -520,6 +520,8 @@ class SQLiteStore:
         self,
         tokens: list[str],
         *,
+        raw_tokens: list[str] | None = None,
+        raw_query: str = "",
         domain: str | None = None,
         limit: int = 8,
     ) -> list[dict[str, Any]]:
@@ -539,6 +541,7 @@ class SQLiteStore:
             params.append(limit)
             return [dict(row) for row in self.conn.execute(sql, params)]
 
+        cand_limit = max(limit * 4, 24)
         sql = """
             SELECT p.*, d.title AS doc_title, bm25(pitfalls_fts, 3.0, 1.5, 2.0) AS fts_rank
             FROM pitfalls_fts
@@ -551,8 +554,28 @@ class SQLiteStore:
             sql += " AND p.domain = ?"
             params.append(domain)
         sql += " ORDER BY fts_rank LIMIT ?"
-        params.append(limit)
-        return [dict(row) for row in self.conn.execute(sql, params)]
+        params.append(cand_limit)
+        rows = [dict(row) for row in self.conn.execute(sql, params)]
+        if not rows or not raw_tokens:
+            return rows[:limit]
+
+        # Prefer pitfalls that match more original query terms & exact multi-word phrase over secondary expansions
+        raw_set = [t.lower() for t in dict.fromkeys(raw_tokens) if t]
+        phrase = " ".join(raw_set[:2]) if len(raw_set) >= 2 else ""
+        q_low = (raw_query or "").strip().lower()
+        scored: list[tuple[float, dict[str, Any]]] = []
+        for idx, r in enumerate(rows):
+            blob = f"{r.get('symptom', '')} {r.get('root_cause', '')} {r.get('fix', '')}".lower()
+            raw_hits = sum(1 for tok in raw_set if tok in blob)
+            raw_cov = raw_hits / max(len(raw_set), 1)
+            phrase_bonus = 0.6 if (phrase and (phrase in blob or (len(q_low) >= 6 and q_low in blob))) else 0.0
+            pb_bonus = 0.25 if str(r.get("pitfall_id", "")).startswith("pb_") else 0.0
+            # Negative fts_rank is stronger in SQLite FTS5 BM25
+            bm25_norm = -float(r.get("fts_rank", 0.0))
+            score = (raw_cov * 2.5) + phrase_bonus + pb_bonus + (bm25_norm * 0.05) - (idx * 0.001)
+            scored.append((score, r))
+        scored.sort(key=lambda pair: pair[0], reverse=True)
+        return [r for _s, r in scored[:limit]]
 
     def read_document(
         self,

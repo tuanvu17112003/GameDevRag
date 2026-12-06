@@ -101,3 +101,17 @@ rules:
     pattern: '\bCamera\.main\b'
     message: "Gọi Camera.main lặp lại trong Update/FixedUpdate tốn chi phí tìm tag (dù đã cache một phần ở bản mới, vẫn nên cache field)."
     replacement: "Cache Camera trong Awake() hoặc dùng Cinemachine Brain."
+
+  - id: U6_URP_LEGACY_ON_RENDER_IMAGE
+    severity: warning
+    unity_min_version: "6000.0"
+    pattern: '\bvoid\s+OnRenderImage\s*\(|\bpublic\s+override\s+void\s+Execute\s*\(\s*ScriptableRenderContext\b'
+    message: "OnRenderImage (Built-in) hoặc Execute(ScriptableRenderContext) không dùng cho URP 17 Render Graph mặc định ở Unity 6."
+    replacement: "Override ScriptableRenderPass.RecordRenderGraph(RenderGraph, ContextContainer) trong URP 17."
+
+  - id: U6_GLOBAL_IGNORE_LAYER_COLLISION
+    severity: warning
+    unity_min_version: "agnostic"
+    pattern: '\bPhysics2D\.IgnoreLayerCollision\s*\('
+    message: "Physics2D.IgnoreLayerCollision sửa ma trận va chạm toàn cục cho toàn scene, dễ làm hỏng va chạm của quái/đạn ở tầng khác."
+    replacement: "Đổi gameObject.layer cục bộ từng thực thể qua Trigger hoặc lọc bằng ContactFilter2D."

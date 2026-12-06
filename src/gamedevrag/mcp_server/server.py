@@ -105,7 +105,7 @@ def build_server() -> FastMCP:
 
     @mcp.tool()
     def get_design_reference(topic: str = "all") -> dict[str, Any]:
-        """Get quick-reference 2D top-down spatial metrics, hex color ramps, Unity 6000.3 Day-0 layers, and pixel PNG paths."""
+        """Get quick-reference 2D top-down & Adventure RPG metrics, hex color ramps, Unity 6000.3 Day-0/elevation layers, and pixel PNG paths (topics: all, palettes, metrics, adventure_combat_metrics, layers, elevation_layers, pixel_art_refs)."""
         return _get_design_reference(topic)
 
     @mcp.tool()

@@ -964,6 +964,386 @@ def make_ref_topdown_and_autotile() -> None:
     canvas.save(OUT_DIR / "ref_topdown_3_4_and_autotile.png")
 
 
+def build_adventure_32x48_sprite() -> np.ndarray:
+    """Build a crisp 32x48 Adventure Action-RPG hero sprite (1:3+ heroic proportions, sel-out)."""
+    h, w = 48, 32
+    yy, xx = np.mgrid[0:h, 0:w]
+
+    # Flowing cyan/indigo scarf trailing left behind shoulder
+    scarf_tail = (
+        (xx >= 6) & (xx <= 13) & (yy >= 19) & (yy <= 31)
+        & (xx + (yy - 19) * 0.45 >= 10) & (xx + (yy - 19) * 0.3 <= 15)
+    )
+    scarf_neck = (xx >= 11) & (xx <= 20) & (yy >= 17) & (yy <= 20)
+
+    # Dark back cloak
+    cloak = (np.abs(xx - 15.5) <= 4.5 + np.maximum(0, yy - 20) * 0.14) & (yy >= 19) & (yy <= 37)
+
+    # Legs & boots (tall slim boots ending cleanly at Y=44)
+    legs = (((xx >= 12) & (xx <= 14)) | ((xx >= 17) & (xx <= 19))) & (yy >= 32) & (yy <= 38)
+    boots = (((xx >= 11) & (xx <= 14)) | ((xx >= 17) & (xx <= 20))) & (yy >= 39) & (yy <= 44)
+    boots[44, 11] = False
+    boots[44, 20] = False
+
+    # Tapered tunic torso + gold belt
+    torso = (np.abs(xx - 15.5) <= 4.3 - np.maximum(0, yy - 24) * 0.12) & (yy >= 19) & (yy <= 32)
+    belt = (np.abs(xx - 15.5) <= 3.8) & (yy >= 28) & (yy <= 29)
+    arms = (((xx >= 9) & (xx <= 11)) | ((xx >= 20) & (xx <= 22))) & (yy >= 20) & (yy <= 29)
+    hands = (((xx >= 9) & (xx <= 10)) | ((xx >= 21) & (xx <= 22))) & (yy >= 30) & (yy <= 31)
+
+    # Diagonal energy blade strapped / ready on right hand (X=22..26, Y=12..34)
+    blade = (
+        (yy >= 12) & (yy <= 30)
+        & (np.abs((xx - 23.5) - (30 - yy) * 0.15) <= 0.85)
+    )
+    crossguard = (xx >= 20) & (xx <= 25) & (yy == 30)
+    hilt = (xx == 22) & (yy >= 31) & (yy <= 33)
+
+    # Head & connected neck (heroic anime head X=11..20, Y=6..16)
+    neck = (xx >= 14) & (xx <= 17) & (yy >= 15) & (yy <= 18)
+    face = ((xx - 15.5) ** 2 / 21.0 + (yy - 11.5) ** 2 / 22.0) <= 1.0
+    hair_crown = ((xx - 15.5) ** 2 / 36.0 + (yy - 8.8) ** 2 / 14.0) <= 1.0
+    bang_l = (xx >= 10) & (xx <= 14) & (yy >= 8) & (yy <= 14) & ((xx - 10) + (yy - 8) * 0.45 <= 5.2)
+    bang_m = (xx >= 14) & (xx <= 17) & (yy >= 7) & (yy <= 11) & (np.abs(xx - 15.5) <= 1.8 - (yy - 7) * 0.35)
+    bang_r = (xx >= 17) & (xx <= 21) & (yy >= 8) & (yy <= 14) & ((21 - xx) + (yy - 8) * 0.45 <= 5.2)
+    hair = (hair_crown & (yy <= 11)) | bang_l | bang_m | bang_r
+    hair[4, 15:17] = True
+    hair[3, 16] = True  # sleek asymmetric hair flick instead of cone dome
+
+    body_mask = cloak | legs | boots | torso | arms | hands | scarf_tail | scarf_neck | blade | crossguard | hilt | neck | face | hair
+    outline = dilate4(body_mask) & (~body_mask)
+
+    sprite = np.zeros((h, w, 4), dtype=np.uint8)
+    teal = [hex_to_rgba(c) for c in ("#0d2a3d", "#144966", "#1d7a9c", "#34b6cf", "#8ef2ff")]
+    blade_c = [hex_to_rgba(c) for c in ("#1b2e4d", "#2c6ea3", "#4ebcf0", "#b8f4ff")]
+
+    sprite[cloak] = HAIR[0]
+    sprite[cloak & (xx <= 16)] = HAIR[1]
+    sprite[legs] = LEATHER[1]
+    sprite[legs & (xx <= 13)] = LEATHER[2]
+    sprite[boots] = LEATHER[1]
+    sprite[boots & (yy <= 41) & (xx <= 19)] = LEATHER[2]
+    sprite[boots & (yy == 39)] = GOLD[2]
+
+    sprite[torso] = teal[1]
+    sprite[torso & (yy <= 26) & (xx <= 17)] = teal[2]
+    sprite[torso & (yy <= 22) & (xx <= 16)] = teal[3]
+    sprite[belt] = LEATHER[2]
+    sprite[belt & (xx >= 14) & (xx <= 17)] = GOLD[3]
+    sprite[arms] = STEEL[1]
+    sprite[arms & (yy <= 25)] = STEEL[2]
+    sprite[arms & (yy <= 22)] = STEEL[3]
+    sprite[hands] = SKIN[2]
+
+    sprite[scarf_tail] = CAPE[2]
+    sprite[scarf_tail & (yy <= 25)] = CAPE[3]
+    sprite[scarf_neck] = CAPE[3]
+    sprite[scarf_neck & (yy <= 18) & (xx <= 16)] = CAPE[4]
+
+    sprite[blade] = blade_c[1]
+    sprite[blade & (xx <= 24)] = blade_c[2]
+    sprite[blade & (yy <= 19)] = blade_c[3]
+    sprite[crossguard] = GOLD[2]
+    sprite[hilt] = LEATHER[2]
+
+    sprite[neck] = SKIN[1]
+    sprite[face] = SKIN[3]
+    sprite[face & (yy >= 13)] = SKIN[2]
+    sprite[face & (yy <= 11) & (xx <= 16)] = SKIN[4]
+
+    # Soft anime eyes (2x3)
+    sclera = hex_to_rgba("#E2EAF5")
+    iris_dark = hex_to_rgba("#16233D")
+    iris_mid = hex_to_rgba("#2B63A3")
+    for ex in (13, 17):
+        sprite[11:14, ex : ex + 2] = sclera
+        sprite[11, ex : ex + 2] = iris_dark
+        sprite[12, ex] = iris_dark
+        sprite[12, ex + 1] = iris_mid
+        sprite[13, ex] = iris_mid
+
+    sprite[hair] = HAIR[2]
+    sprite[hair & (yy <= 9) & (xx <= 18)] = HAIR[3]
+    sprite[hair & (yy <= 7) & (xx <= 17)] = HAIR[4]
+    sprite[hair & (yy >= 12)] = HAIR[1]
+
+    # Sel-out outline strictly 0 or 255 alpha
+    sprite[outline] = hex_to_rgba("#121324")
+    sprite[outline & shift_mask(face | hands | boots, 1, 0)] = hex_to_rgba("#422430")
+    sprite[outline & shift_mask(blade, 0, -1)] = blade_c[0]
+    sprite[outline & shift_mask(scarf_tail | scarf_neck, 0, -1)] = CAPE[0]
+    return sprite
+
+
+def make_ref_elevation_and_shadows() -> None:
+    canvas = Image.new("RGBA", (980, 440), BG_DARK)
+    draw = ImageDraw.Draw(canvas)
+    draw.text(
+        (20, 14),
+        "2D Multi-Elevation Value Hierarchy, Overpass Bridges & Z-Height Jump (CrossCode Style)",
+        fill=TXT_LIGHT,
+        font=FONT_LG,
+    )
+
+    # Panel A: Elevation Value Hierarchy + Overpass/Underpass Bridge
+    draw_panel(draw, 16, 56, 496, 424, "1. Elevation Value Hierarchy & Overpass / Underpass")
+    sz = 56
+    yy, xx = np.mgrid[0:sz, 0:sz]
+    scene = np.zeros((sz, sz, 4), dtype=np.uint8)
+
+    # Lower floor (Elevation_0) muted dark moss
+    e0_a = hex_to_rgba("#2d4438")
+    e0_b = hex_to_rgba("#385442")
+    scene[:, :] = e0_a
+    tufts0 = ((xx * 5 + yy * 3) % 19 == 0) & (yy >= 29)
+    scene[tufts0] = e0_b
+
+    # Left & Right Upper Plateaus (Elevation_1) brighter sunlit sage
+    plateau = (yy <= 16) & ((xx <= 21) | (xx >= 35))
+    scene[plateau] = hex_to_rgba("#628852")
+    scene[plateau & (((xx + yy * 2) % 11) == 0)] = hex_to_rgba("#769e60")
+    # Crisp 1px cliff rim highlight
+    cliff_lip = (yy == 16) & ((xx <= 21) | (xx >= 35))
+    scene[cliff_lip] = hex_to_rgba("#c5e0a4")
+    # Vertical side cliff lip bevels facing chasm
+    scene[(yy <= 16) & ((xx == 21) | (xx == 35))] = hex_to_rgba("#a8cc88")
+
+    # Vertical Cliff Faces (Y=17..29, 25% darker & cooler indigo slate)
+    cliff = (yy >= 17) & (yy <= 29) & ((xx <= 21) | (xx >= 35))
+    scene[cliff] = hex_to_rgba("#2f374d")
+    scene[cliff & (yy >= 24)] = hex_to_rgba("#22283a")
+    scene[cliff & (yy == 22) & ((xx % 4) != 0)] = hex_to_rgba("#3d4864")
+    scene[cliff & (yy == 26) & (((xx + 2) % 5) != 0)] = hex_to_rgba("#37415c")
+    scene[cliff & ((xx == 21) | (xx == 35))] = hex_to_rgba("#191d2b")
+
+    # Hard Drop Shadow below cliff base (Y=30..32)
+    drop_shadow = (yy >= 30) & (yy <= 32) & ((xx <= 22) | (xx >= 34))
+    scene[drop_shadow] = hex_to_rgba("#182220")
+
+    # Underpass NPC standing underneath bridge chasm (sorted BELOW bridge deck!)
+    under_shadow = ((xx - 28.0) ** 2 / 9.0 + (yy - 32.0) ** 2 / 3.0) <= 1.0
+    scene[under_shadow] = hex_to_rgba("#141c1a")
+    npc_body = (xx >= 26) & (xx <= 30) & (yy >= 20) & (yy <= 31)
+    scene[npc_body] = CAPE[2]
+    scene[npc_body & (yy <= 24)] = CAPE[3]
+    scene[npc_body & ((xx == 26) | (xx == 30) | (yy == 31))] = CAPE[0]
+
+    # Bridge underside shadow onto lower ground (Y=16..20 across chasm)
+    bridge_shadow = (yy >= 16) & (yy <= 20) & (xx >= 22) & (xx <= 34)
+    scene[bridge_shadow] = hex_to_rgba("#161f1d")
+
+    # Overpass Wooden Bridge (X=22..34, Y=6..15) cleanly occludes NPC top head!
+    bridge = (xx >= 22) & (xx <= 34) & (yy >= 7) & (yy <= 15)
+    scene[bridge] = LEATHER[3]
+    scene[bridge & (xx % 3 == 0)] = LEATHER[2]
+    scene[bridge & (yy == 7)] = GOLD[3]
+    scene[bridge & (yy == 14)] = LEATHER[4]
+    scene[bridge & (yy == 15)] = LEATHER[0]
+
+    # Hero standing cleanly ON TOP of Bridge (Y=1..12, X=26..30 -> SortingLayer = Elevation_1)
+    hero_sh = ((xx - 28.0) ** 2 / 7.0 + (yy - 12.5) ** 2 / 2.2) <= 1.0
+    scene[hero_sh] = LEATHER[1]
+    hero_b = (xx >= 26) & (xx <= 30) & (yy >= 4) & (yy <= 12)
+    scene[hero_b] = hex_to_rgba("#2996ba")
+    scene[hero_b & (yy <= 6)] = SKIN[3]
+    scene[hero_b & (yy <= 4)] = GOLD[3]
+
+    scene_zoom = upscale_nearest(scene, 4)
+    canvas.paste(scene_zoom, (32, 100))
+
+    # Right column specs + Swatches in Panel A
+    swatches_a = [
+        ("Elev_1 Floor (Bright)", "#628852"),
+        ("Cliff Rim (+1px Lip)", "#c5e0a4"),
+        ("Cliff Face (-25% Cool)", "#2f374d"),
+        ("Base Drop Shadow (3px)", "#182220"),
+        ("Elev_0 Floor (Muted)", "#385442"),
+    ]
+    sy = 104
+    for label, hx in swatches_a:
+        draw.rectangle([272, sy, 294, sy + 20], fill=hex_to_rgba(hx), outline=BORDER)
+        draw.text((302, sy + 3), f"{label}", fill=TXT_LIGHT, font=FONT_SM)
+        sy += 30
+
+    draw.text((272, 260), "Overpass / Underpass Rules:", fill=TXT_ACCENT, font=FONT_MD)
+    draw.text((272, 282), "- Swap entity Layer + Sort", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((272, 300), "  at stair Triggers only", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((272, 322), "- Never call global", fill=TXT_BAD, font=FONT_SM)
+    draw.text((272, 340), "  IgnoreLayerCollision!", fill=TXT_BAD, font=FONT_SM)
+
+    # Squint grayscale proof strip bottom-left of Panel A
+    gray_small = Image.fromarray(to_grayscale(scene), "RGBA").resize((112, 112), Image.NEAREST)
+    # Wait: keep below 424! Let's place compact 68x68 strip at y=344..412
+    gray_strip = Image.fromarray(to_grayscale(scene), "RGBA").resize((68, 68), Image.NEAREST)
+    canvas.paste(gray_strip, (32, 344))
+    draw.text((110, 350), "Grayscale Squint Check:", fill=TXT_GOLD, font=FONT_SM)
+    draw.text((110, 370), "Elev_1 > Elev_0 > Cliff Face", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((110, 390), "Instant depth read in 0.2s", fill=TXT_GOOD, font=FONT_SM)
+
+    # Panel B: Fake Z-Height Jump + Ricochet Angle Proof
+    draw_panel(draw, 512, 56, 964, 424, "2. Fake Z-Height Jump & Ricochet Aiming")
+
+    # Build 2 mini frames (28x36) zoomed 3x -> 84x108 side-by-side
+    def make_jump_frame(z_lift_px: int) -> Image.Image:
+        fw, fh = 28, 36
+        fyy, fxx = np.mgrid[0:fh, 0:fw]
+        buf = np.zeros((fh, fw, 4), dtype=np.uint8)
+        buf[:, :] = hex_to_rgba("#2b3c35")
+        # Fixed groundPos anchor ellipse at Y=30
+        sh_rx = 5.5 if z_lift_px == 0 else 3.2
+        sh_ry = 2.4 if z_lift_px == 0 else 1.5
+        sh = ((fxx - 13.5) ** 2 / (sh_rx ** 2) + (fyy - 30.0) ** 2 / (sh_ry ** 2)) <= 1.0
+        buf[sh] = hex_to_rgba("#121a18")
+        # Visual character shifted up by z_lift_px
+        by = 29 - z_lift_px
+        body = (fxx >= 11) & (fxx <= 16) & (fyy >= by - 14) & (fyy <= by)
+        buf[body] = hex_to_rgba("#288eb0")
+        buf[body & (fyy <= by - 9)] = SKIN[3]
+        buf[body & (fyy <= by - 12)] = HAIR[2]
+        buf[body & (fyy >= by - 2)] = LEATHER[2]
+        im_z = upscale_nearest(buf, 3, grid=False)
+        d_z = ImageDraw.Draw(im_z)
+        # Cyan dashed ground collider ring ALWAYS anchored at Y=30*3=90
+        d_z.ellipse([24, 82, 58, 98], outline=(0, 229, 255, 220), width=2)
+        if z_lift_px > 0:
+            # Vertical dotted lift guide
+            y_top = (by - 1) * 3
+            for py in range(y_top + 6, 86, 6):
+                d_z.line([(42, py), (42, min(py + 3, 86))], fill=(255, 214, 102, 230), width=2)
+        return im_z
+
+    jf0 = make_jump_frame(0)
+    jf1 = make_jump_frame(11)
+    canvas.paste(jf0, (530, 104))
+    canvas.paste(jf1, (634, 104))
+    draw.text((530, 218), "z=0 (Ground)", fill=TXT_GOOD, font=FONT_SM)
+    draw.text((634, 218), "z=+11px Peak", fill=TXT_GOLD, font=FONT_SM)
+
+    draw.text((738, 108), "Separate:", fill=TXT_ACCENT, font=FONT_MD)
+    draw.text((738, 130), "- VisualRoot Y += zHeight", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((738, 150), "- Shadow stays at z = 0", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((738, 170), "  (scale 1.0 -> 0.55)", fill=TXT_MUTED, font=FONT_SM)
+    draw.text((738, 194), "- Collider2D stays fixed", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((738, 214), "  at groundPos (x, y)!", fill=TXT_GOOD, font=FONT_SM)
+
+    # Bottom half: Ricochet Bounce Diagram
+    draw.line([(526, 250), (950, 250)], fill=BORDER, width=1)
+    draw.text((530, 260), "Ricochet Puzzle + Shield Break (Zero-GC Raycast):", fill=TXT_ACCENT, font=FONT_MD)
+    # Scene box (530..770, 290..408)
+    draw.rectangle([530, 290, 770, 408], fill=(22, 26, 36, 255), outline=BORDER)
+    # Ricochet brick wall top & shielded enemy center
+    draw.rectangle([530, 290, 770, 314], fill=hex_to_rgba("#3b445e"), outline=BORDER)
+    draw.rectangle([620, 344, 650, 408], fill=hex_to_rgba("#4c5670"), outline=BORDER)
+    # Player dot -> bounce off top wall -> bounce off right wall -> switch/back
+    p_pt = (562, 380)
+    b1 = (636, 315)
+    b2 = (746, 376)
+    sw = (698, 376)
+    draw.ellipse([p_pt[0] - 8, p_pt[1] - 8, p_pt[0] + 8, p_pt[1] + 8], fill=hex_to_rgba("#34b6cf"), outline=TXT_LIGHT)
+    draw.line([p_pt, b1, b2, sw], fill=(0, 229, 255, 255), width=2)
+    draw.line([(b1[0], b1[1]), (b1[0], b1[1] + 18)], fill=TXT_GOLD, width=2)  # hit.normal
+    draw.polygon([(sw[0], sw[1] - 9), (sw[0] + 9, sw[1]), (sw[0], sw[1] + 9), (sw[0] - 9, sw[1])], fill=hex_to_rgba("#39ff9c"), outline=TXT_LIGHT)
+    draw.text((782, 292), "Vector2.Reflect(dir,", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((782, 310), "  hit.normal)", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((782, 334), "+ hit.normal * 0.02f", fill=TXT_GOLD, font=FONT_SM)
+    draw.text((782, 356), "ContactFilter2D +", fill=TXT_ACCENT, font=FONT_SM)
+    draw.text((782, 374), "List<RaycastHit2D>", fill=TXT_ACCENT, font=FONT_SM)
+    draw.text((782, 394), "minBounces >= 1 switch", fill=TXT_GOOD, font=FONT_SM)
+
+    canvas.save(OUT_DIR / "ref_elevation_value_and_cliff_shadows.png")
+
+
+def make_ref_adventure_32x48() -> None:
+    canvas = Image.new("RGBA", (980, 440), BG_DARK)
+    draw = ImageDraw.Draw(canvas)
+    draw.text(
+        (20, 14),
+        "Adventure RPG Scale (32x48 @ 480x270) vs 2.5D URP 3D (Alabaster Dawn Architecture)",
+        fill=TXT_LIGHT,
+        font=FONT_LG,
+    )
+
+    # Panel A: 32x48 Adventure Hero @ 480x270
+    draw_panel(draw, 16, 56, 524, 424, "1. 32x48 Adventure Hero @ 480x270 (4x -> 1080p)")
+    adv = build_adventure_32x48_sprite()
+    zoom_adv = upscale_nearest(adv, 6, grid=True, transparent_checker=True)
+    # 32*6=192, 48*6=288 -> at (32, 102) occupies X=32..224, Y=102..390
+    canvas.paste(zoom_adv, (32, 102))
+
+    # Horizontal guides at key landmarks
+    guides = [
+        (3, "Head Y=3", TXT_ACCENT),
+        (11, "Eyes Y=11", TXT_GOLD),
+        (18, "Shoulder Y=18", TXT_LIGHT),
+        (29, "Waist Y=29", TXT_MUTED),
+        (45, "Pivot Y=45", TXT_GOOD),
+    ]
+    for gy_px, label, col in guides:
+        py = 102 + gy_px * 6
+        draw.line([(224, py), (236, py)], fill=col, width=2)
+        draw.text((240, py - 7), label, fill=col, font=FONT_SM)
+
+    # Right half of Panel A: 1x hero on 16x16 dungeon tile + Squint grayscale (3x) + specs
+    # Build 48x48 tile preview at 1x and 2x
+    gray_adv = Image.fromarray(to_grayscale(adv), "RGBA").resize((96, 144), Image.NEAREST)
+    draw_checker_bg(canvas, 396, 102, 96, 144, cell=8)
+    canvas.paste(gray_adv, (396, 102), gray_adv)
+    draw.rectangle([396, 102, 492, 246], outline=BORDER)
+    draw.text((396, 250), "Squint Test (3x)", fill=TXT_GOLD, font=FONT_SM)
+
+    # 1x sprite on muted dungeon stone tile next to guide
+    tile_box = Image.new("RGBA", (64, 64), hex_to_rgba("#29303d"))
+    td = ImageDraw.Draw(tile_box)
+    for ty in range(0, 64, 16):
+        td.line([(0, ty), (63, ty)], fill=hex_to_rgba("#212733"))
+    for tx in range(0, 64, 16):
+        td.line([(tx, 0), (tx, 63)], fill=hex_to_rgba("#212733"))
+    hero_1x = Image.fromarray(adv, "RGBA")
+    tile_box.paste(hero_1x, (16, 10), hero_1x)
+    canvas.paste(tile_box, (396, 274))
+    draw.rectangle([396, 274, 460, 338], outline=BORDER)
+    draw.text((466, 286), "1x", fill=TXT_LIGHT, font=FONT_MD)
+    draw.text((466, 306), "Scale", fill=TXT_MUTED, font=FONT_SM)
+
+    draw.text((32, 398), "Virtual: 480x270 (4x->1080p) | 384x216 (5x) | Hero: 24x40..32x48", fill=TXT_ACCENT, font=FONT_SM)
+
+    # Panel B: 2D URP vs 2.5D URP 3D
+    draw_panel(draw, 540, 56, 964, 424, "2. Unity 2D URP vs 2.5D URP 3D (Alabaster Dawn)")
+
+    # Sub-card A: Unity 2D URP
+    draw.rounded_rectangle([556, 98, 948, 246], radius=6, fill=(24, 34, 38, 255), outline=TXT_GOOD, width=1)
+    draw.text((568, 106), "A. 2D URP (Renderer2DData) - CrossCode Style", fill=TXT_GOOD, font=FONT_MD)
+    # Schematic box
+    draw.rectangle([568, 134, 666, 232], fill=BG_DARK, outline=BORDER)
+    draw.line([(578, 210), (656, 210)], fill=TXT_GOOD, width=2)  # flat floor
+    draw.rectangle([607, 162, 627, 210], fill=hex_to_rgba("#34b6cf"), outline=TXT_LIGHT)
+    draw.text((574, 214), "Ortho 0 deg", fill=TXT_MUTED, font=FONT_SM)
+    draw.text((676, 134), "Solo / 1-3 Devs Friendly", fill=TXT_GOOD, font=FONT_SM)
+    draw.text((676, 154), "- Tilemap + Dual-Grid + Physics2D", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((676, 174), "- Fake Z-Height + Elevation Layers", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((676, 194), "- Fixed 4 or 8 Dir Aseprite frames", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((676, 214), "- 0 mixels with PixelPerfectCamera", fill=TXT_ACCENT, font=FONT_SM)
+
+    # Sub-card B: 2.5D URP 3D
+    draw.rounded_rectangle([556, 258, 948, 412], radius=6, fill=(32, 30, 48, 255), outline=TXT_ACCENT, width=1)
+    draw.text((568, 266), "B. 2.5D URP 3D (Alabaster Dawn Style)", fill=TXT_ACCENT, font=FONT_MD)
+    draw.rectangle([568, 294, 666, 398], fill=BG_DARK, outline=BORDER)
+    # Draw tilted 3D stepped block + foreshortened quad + cam ray
+    draw.polygon([(580, 366), (628, 352), (654, 366), (606, 380)], fill=hex_to_rgba("#4b5878"), outline=BORDER)
+    draw.polygon([(580, 366), (606, 380), (606, 394), (580, 380)], fill=hex_to_rgba("#2f374d"), outline=BORDER)
+    draw.line([(574, 308), (616, 354)], fill=TXT_GOLD, width=2)  # 40 deg cam
+    draw.rectangle([609, 328, 625, 362], fill=hex_to_rgba("#eb6c5e"), outline=TXT_LIGHT)
+    draw.text((592, 298), "40d tilt", fill=TXT_GOLD, font=FONT_SM)
+    draw.text((676, 294), "UniversalRendererData (High Cost):", fill=TXT_GOLD, font=FONT_SM)
+    draw.text((676, 314), "- 3D Mesh locked 16 texel/unit", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((676, 334), "- Y*1.3x or tilt (undo cos 40)", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((676, 354), "- RenderGraph Pixel Pass (URP17)", fill=TXT_LIGHT, font=FONT_SM)
+    draw.text((676, 374), "- Cam snap: round(pos/(1/PPU))", fill=TXT_ACCENT, font=FONT_SM)
+    draw.text((676, 394), "- Physics 3D: Rigidbody.linearVel", fill=TXT_MUTED, font=FONT_SM)
+
+    canvas.save(OUT_DIR / "ref_adventure_32x48_and_480x270.png")
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     make_ref_anime_eyes()
@@ -972,6 +1352,8 @@ def main() -> None:
     make_ref_hex_palettes()
     make_ref_mask_shading()
     make_ref_topdown_and_autotile()
+    make_ref_elevation_and_shadows()
+    make_ref_adventure_32x48()
     files = sorted(OUT_DIR.glob("*.png"))
     print(f"Generated {len(files)} reference sheets in {OUT_DIR}:")
     for f in files:

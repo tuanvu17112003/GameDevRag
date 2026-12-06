@@ -4,12 +4,28 @@ import json
 import re
 from typing import Any
 
-from ..bilingual import expand_bilingual_query
+from ..bilingual import expand_bilingual_query, is_fts_stopword
 from ..config import Settings, load_settings
 from ..embedder import OnnxReranker, get_embedder
 from ..federated.unity_docs import UnityDocsClient
 from ..storage.sqlite_store import SQLiteStore
 from ..storage.vector_store import LanceVectorStore
+from ..text_utils import tokenize
+
+_PERSP_3D_TRIGGERS: frozenset[str] = frozenset(
+    {"25d", "hd2d", "alabaster", "billboard", "universalrendererdata", "universalrenderer", "texel"}
+)
+_PERSP_3D_PHRASES: tuple[str, ...] = (
+    "2.5d",
+    "hd-2d",
+    "urp 3d",
+    "3d terrain",
+    "3d mesh",
+    "3d pixel",
+    "3d skeleton",
+    "địa hình 3d",
+    "xương 3d",
+)
 
 
 _OUT_OF_SCOPE_TECH: frozenset[str] = frozenset(
@@ -123,6 +139,11 @@ class RetrievalEngine:
 
         rrf_k = self.settings.rrf_k
         symbol_set_lower = {s.lower() for s in symbols}
+        q_low = query.lower()
+        q_norm_tokens_pre = set(re.findall(r"[a-z0-9]+", q_low))
+        wants_3d_25d = bool(_PERSP_3D_TRIGGERS & q_norm_tokens_pre) or any(
+            p in q_low for p in _PERSP_3D_PHRASES
+        )
         scored: list[tuple[float, dict[str, Any]]] = []
         for cid, info in chunk_map.items():
             rrf = 0.0
@@ -136,7 +157,13 @@ class RetrievalEngine:
             warn_penalty = -0.003 if info.get("validation_status") == "deprecated_warn" else 0.0
             chunk_syms = {s.lower() for s in (info.get("symbols_text") or "").split()}
             sym_bonus = 0.006 if (symbol_set_lower and (symbol_set_lower & chunk_syms)) else 0.0
-            final_score = rrf + tier_bonus + warn_penalty + sym_bonus
+            # Keep 2.5D/URP_3D playbooks isolated from default 2D Top-Down queries unless explicitly requested
+            is_urp_3d = str(info.get("render_pipeline", "")).upper() == "URP_3D"
+            if is_urp_3d:
+                persp_adjust = 0.008 if wants_3d_25d else -0.015
+            else:
+                persp_adjust = 0.0
+            final_score = rrf + tier_bonus + warn_penalty + sym_bonus + persp_adjust
             info["score"] = round(final_score, 6)
             info["vector_similarity"] = round(vec_sims.get(cid, 0.0), 6)
             scored.append((final_score, info))
@@ -192,7 +219,7 @@ class RetrievalEngine:
             )
 
         max_vec_sim = max((h.get("vector_similarity", 0.0) for h in top_hits), default=0.0)
-        q_norm_tokens = set(re.findall(r"[a-z0-9]+", query.lower()))
+        q_norm_tokens = q_norm_tokens_pre
         foreign_tech = sorted(q_norm_tokens & _OUT_OF_SCOPE_TECH) if "unity" not in q_norm_tokens else []
         top_has_exact_sym = bool(
             symbol_set_lower
@@ -271,9 +298,12 @@ class RetrievalEngine:
         if not (query or "").strip():
             raise ValueError("query must not be empty")
         _expanded, tokens, _symbols, _intent = expand_bilingual_query(query)
+        raw_tokens = [t for t in dict.fromkeys(tokenize(query)) if len(t) >= 2 and not is_fts_stopword(t)]
         if not tokens:
             return []
-        return self.sqlite.search_pitfalls(tokens, domain=domain, limit=limit)
+        return self.sqlite.search_pitfalls(
+            tokens, raw_tokens=raw_tokens, raw_query=query, domain=domain, limit=limit
+        )
 
     def lookup_unity_api(
         self,

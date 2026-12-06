@@ -77,12 +77,25 @@ ACCENTED_VI_EXPANSIONS: dict[str, str] = {
     "tìm đường": "Context Steering NavMeshPlus Grid A* obstacle avoidance",
     "đối thoại": "dialogue Ink Yarn Spinner Localization StringTable",
     "cân bằng": "hyperbolic armor formula hits to kill sink faucet dominant strategy",
-    # Pixel Art & Aseprite
+    # Pixel Art, Elevation & Aseprite
     "đổ bóng": "pillow shading hue shifting directional light contact shadow",
     "răng cưa": "jaggies doubles pixel perfect cluster smoothing sel-out",
     "đi bộ": "walk cycle 4 direction 8 direction vertical bob contact passing",
     "tấn công": "attack anticipation smear 50ms follow through recovery",
     "bảng màu": "hex color palette ramp hue shifting endesga dawnbringer",
+    "đa tầng": "multi elevation Elevation_1 bridge overpass underpass sorting trigger zHeight",
+    "nhiều tầng": "multi elevation Elevation_1 bridge overpass underpass sorting trigger zHeight",
+    "cầu vượt": "bridge overpass underpass Elevation_1 sorting layer swap trigger",
+    "dưới gầm cầu": "bridge overpass underpass Elevation_1 sorting layer swap trigger",
+    "nhảy": "fake zHeight jump shadow anchor ledge elevation",
+    "bật tường": "ricochet bounce projectile ContactFilter2D Vector2.Reflect puzzle switch",
+    "nảy tường": "ricochet bounce projectile ContactFilter2D Vector2.Reflect puzzle switch",
+    "công tắc": "ricochet puzzle switch trigger bounce elemental break",
+    "đỡ đòn": "guard perfect parry stagger break window counter",
+    "phản đòn": "guard perfect parry stagger break window counter",
+    "phá giáp": "stagger break gauge shield ricochet weak point",
+    "vách đá": "cliff elevation value hierarchy drop shadow ShadowCaster2D",
+    "2.5d": "2.5D URP 3D UniversalRendererData texel snapping billboard sprite rig",
     # Audio, UI & Shipping
     "âm thanh": "AudioMixer logarithmic dB Mathf.Log10 pooled AudioSource",
     "phím bấm": "InputAction InputSystem rebinding binding overrides glyph",
@@ -113,6 +126,14 @@ UNACCENTED_VI_EXPANSIONS: dict[str, str] = {
     "am thanh": "AudioMixer logarithmic dB pooled AudioSource",
     "bi mo": "Point filter Mip Maps Off Compression None",
     "lo duong ke": "tile bleed 1px extrude Point filter SpriteAtlas",
+    "da tang": "multi elevation Elevation_1 bridge overpass underpass sorting trigger zHeight",
+    "nhieu tang": "multi elevation Elevation_1 bridge overpass underpass sorting trigger zHeight",
+    "cau vuot": "bridge overpass underpass Elevation_1 sorting layer swap trigger",
+    "bat tuong": "ricochet bounce projectile ContactFilter2D Vector2.Reflect puzzle switch",
+    "nay tuong": "ricochet bounce projectile ContactFilter2D Vector2.Reflect puzzle switch",
+    "do don": "guard perfect parry stagger break window counter",
+    "phan don": "guard perfect parry stagger break window counter",
+    "pha giap": "stagger break gauge shield ricochet weak point",
 }
 
 # Domain shorthands & English symptom-to-component expansions
@@ -146,6 +167,18 @@ SYMPTOM_AND_SHORTHAND_EXPANSIONS: dict[str, str] = {
     "navmesh 2d": "NavMeshPlus NavMeshSurface -90 updateRotation false CollectSources2d",
     "canvasscaler": "Canvas Scaler Scale With Screen Size Reference Resolution",
     "textmeshprougui": "TextMeshPro UI Text TMP_Text SetText zero GC",
+    "multi elevation": "Elevation_1 overpass underpass zHeight SortingGroup trigger layer swap",
+    "overpass": "bridge overpass underpass Elevation_1 SortingGroup trigger layer swap",
+    "z-height": "fake zHeight jump groundShadow VisualRoot collider fixed",
+    "zheight": "fake zHeight jump groundShadow VisualRoot collider fixed",
+    "ricochet": "Vector2.Reflect ContactFilter2D minBounces shield puzzle switch nảy tường normal",
+    "parry": "perfect parry window WasPressedThisFrame stagger break gauge",
+    "stagger": "stagger break gauge vulnerable multiplier parry counter",
+    "2.5d": "UniversalRendererData texel snap RenderGraph pixelation billboard 3D mesh",
+    "hd-2d": "UniversalRendererData texel snap RenderGraph pixelation billboard 3D mesh",
+    "alabaster": "2.5D URP 3D UniversalRendererData texel snap 3D skeleton sprite",
+    "crosscode": "multi elevation zHeight bridge overpass ricochet puzzle switch",
+    "pillow shading": "directional light 11h 12h hue shifting cluster shading",
 }
 
 

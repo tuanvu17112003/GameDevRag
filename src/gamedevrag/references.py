@@ -13,6 +13,8 @@ _REFERENCE_PNGS = [
     ("mask_shading", "assets/references/ref_mask_shading_vs_pillow.png", "Pillow shading bad vs 11h cluster/sel-out vs URP 2D Normal + Emissive + Torch-Lit hybrid"),
     ("topdown_autotile", "assets/references/ref_topdown_3_4_and_autotile.png", "3/4 top-down oblique (35%/65%), Y-sort curved pivot & organic Dual-Grid (15 tiles replace 47)"),
     ("sample_chibi_knight", "assets/references/sample_chibi_knight_64x64.png", "64x64 transparent master sprite (strict 0/255 alpha, connected jaw/neck & sel-out armor)"),
+    ("elevation_shadows", "assets/references/ref_elevation_value_and_cliff_shadows.png", "Elevation value hierarchy, overpass/underpass bridge sorting, fake zHeight jump & ricochet angle"),
+    ("adventure_32x48", "assets/references/ref_adventure_32x48_and_480x270.png", "Adventure RPG 32x48 hero proportions @ 480x270 plus 2D URP vs 2.5D URP 3D comparison"),
 ]
 
 _PALETTE_RAMPS = {
@@ -48,6 +50,18 @@ _TOP_DOWN_METRICS = {
         "enemy_windup_heavy_ms": "650-1000",
         "pixel_smear_frame_ms": 50,
     },
+    "adventure_combat_metrics": {
+        "parry_window_ms": 135,
+        "parry_cooldown_ms": 350,
+        "guard_chip_reduction_pct": 70,
+        "ricochet_max_bounces": 3,
+        "ricochet_wall_normal_offset": 0.02,
+        "stagger_break_duration_sec": 2.5,
+        "break_damage_multiplier": 1.75,
+        "jump_initial_z_vel": 8.5,
+        "jump_gravity_z": 24.0,
+        "shadow_min_scale_at_peak": 0.55,
+    },
     "balance_anchors": {
         "armor_formula": "ATK * K / (K + DEF), K=100",
         "grunt_hits_to_kill": "3-5",
@@ -71,12 +85,20 @@ _DAY0_UNITY_LAYERS = {
         15: "EnemyProjectile",
         16: "Interactable_Pickup (trigger)",
         17: "CameraBounds (all matrix boxes unchecked)",
+        18: "Elevation_1 (upper bridge/cliff walls; swapped per entity via triggers)",
     },
-    "sorting_layers": ["Ground", "GroundDecal", "YSortedEntities", "OverheadCanopy", "VFX_Overlay", "WorldUI"],
+    "sorting_layers": ["Ground", "GroundDecal", "YSortedEntities", "OverheadEntities", "OverheadCanopy", "VFX_Overlay", "WorldUI"],
     "urp_renderer2d": {
         "transparency_sort_mode": "Custom Axis",
         "transparency_sort_axis": [0, 1, 0],
         "sprite_sort_point": "Pivot (bottom-center 0.5, 0.0)",
+    },
+    "elevation_layers": {
+        "max_elevation_tiers": 3,
+        "tier_0": "Base ground (Player_Elev0, Walls_Solid layer 6, SortingLayer=YSortedEntities)",
+        "tier_1": "Raised cliffs & bridges (Player_Elev1, Elevation_1 layer 18, SortingLayer=OverheadEntities)",
+        "overpass_rule": "Never call global Physics2D.IgnoreLayerCollision; swap entity layer + SortingGroup at stair Triggers",
+        "z_height_jump": "Shift VisualRoot.localPosition.y by zHeight; keep Rigidbody2D + groundShadow anchored at z=0",
     },
 }
 
@@ -100,4 +122,8 @@ def get_design_reference(topic: str = "all", root: Path | None = None) -> dict[s
     }
     if t in data:
         return {"topic": t, "data": data[t]}
+    if t == "elevation_layers":
+        return {"topic": t, "data": _DAY0_UNITY_LAYERS["elevation_layers"]}
+    if t == "adventure_combat_metrics":
+        return {"topic": t, "data": _TOP_DOWN_METRICS["adventure_combat_metrics"]}
     return {"topic": "all", "data": data}

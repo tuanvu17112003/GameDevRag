@@ -95,12 +95,17 @@ def test_legacy_frontmatter_unquoted_colon_and_repo_filter(tmp_path: Path):
 
     ref = get_design_reference("layers")
     assert 6 in ref["data"]["physics2d_layers"]
+    assert 18 in ref["data"]["physics2d_layers"]
+    elev = get_design_reference("elevation_layers")["data"]
+    assert elev["max_elevation_tiers"] == 3
+    adv_metrics = get_design_reference("adventure_combat_metrics")["data"]
+    assert adv_metrics["parry_window_ms"] == 135
 
 
-def test_pixel_art_references_include_all_7_pngs_and_modern_palettes():
+def test_pixel_art_references_include_all_9_pngs_and_modern_palettes():
     root = repo_root()
     refs = get_design_reference("pixel_art_refs", root=root)["data"]
-    assert len(refs) == 7
+    assert len(refs) == 9
     keys = {item["key"] for item in refs}
     assert {
         "anime_eyes",
@@ -110,6 +115,8 @@ def test_pixel_art_references_include_all_7_pngs_and_modern_palettes():
         "mask_shading",
         "topdown_autotile",
         "sample_chibi_knight",
+        "elevation_shadows",
+        "adventure_32x48",
     } <= keys
 
     for item in refs:
@@ -140,3 +147,16 @@ def test_pixel_art_references_include_all_7_pngs_and_modern_palettes():
         colors = palettes[ramp_name]
         assert len(colors) >= 4
         assert all(re.fullmatch(r"#[0-9A-Fa-f]{6}", c) for c in colors)
+
+
+def test_guardrail_flags_ignore_layer_collision_and_legacy_render_pass():
+    validator = GuardrailValidator(repo_root() / "config" / "guardrails.yaml")
+    bad_code = """
+```csharp
+void OnRenderImage(RenderTexture src, RenderTexture dst) { }
+void CrossBridge() { Physics2D.IgnoreLayerCollision(8, 6, true); }
+```
+"""
+    rule_ids = {i.rule_id for i in validator.scan_text(bad_code)}
+    assert "U6_URP_LEGACY_ON_RENDER_IMAGE" in rule_ids
+    assert "U6_GLOBAL_IGNORE_LAYER_COLLISION" in rule_ids

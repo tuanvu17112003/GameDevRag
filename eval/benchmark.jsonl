@@ -49,3 +49,13 @@
 {"id": "ev02", "mode": "evidence", "query": "Dead Cells hybrid procedural level design rooms", "expect_contains": "Dead Cells"}
 {"id": "ev03", "mode": "evidence", "query": "Context Steering obstacle avoidance enemy AI", "expect_contains": "steering"}
 {"id": "ev04", "mode": "evidence", "query": "Aseprite CLI sprite sheet export layer tag", "expect_contains": "aseprite"}
+{"id": "pb36", "mode": "playbook", "query": "làm nhân vật đi trên cầu vượt và dưới gầm cầu hoặc nhảy top down bằng zHeight", "expect_doc": "pb_multi_elevation_bridges_and_z_jump"}
+{"id": "pb37", "mode": "playbook", "query": "bắn đạn nảy tường giải đố công tắc như CrossCode và perfect parry phá giáp stagger", "expect_doc": "pb_combat_parry_ricochet_puzzles_break"}
+{"id": "pb38", "mode": "playbook", "query": "làm game 2.5D pixel art địa hình 3D kiểu Alabaster Dawn dùng UniversalRendererData", "expect_doc": "pb_pixel_art_25d_urp3d_terrain_and_rigs"}
+{"id": "pb39", "mode": "playbook", "query": "game 2D top down có nhảy qua gờ thấp và phân biệt độ cao vách đá", "expect_doc": "pb_multi_elevation_bridges_and_z_jump"}
+{"id": "pb40", "mode": "playbook", "query": "tính góc phản xạ đạn bằng Vector2.Reflect và cửa sổ parry trong combat", "expect_doc": "pb_combat_parry_ricochet_puzzles_break"}
+{"id": "api07", "mode": "unity_api", "query": "Physics2D.Raycast", "expect_url_contains": "Physics2D.Raycast"}
+{"id": "api08", "mode": "unity_api", "query": "UniversalRendererData", "expect_url_contains": "UniversalRendererData"}
+{"id": "pf07", "mode": "pitfall", "query": "Physics2D.IgnoreLayerCollision bridge other monsters lose collision", "expect_contains": "gameObject.layer"}
+{"id": "pf08", "mode": "pitfall", "query": "ricochet bullet gets stuck vibrating inside wall corner", "expect_contains": "normal"}
+{"id": "pf09", "mode": "pitfall", "query": "OnRenderImage Render Graph Unity 6 pixelation shader", "expect_contains": "RecordRenderGraph"}

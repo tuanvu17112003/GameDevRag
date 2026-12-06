@@ -35,7 +35,7 @@ Game pixel art trông "rẻ tiền" hoặc lộn xộn dù từng sprite vẽ ri
 | Game trông lộn xộn, thô kệch vì hạt VFX/font nét mịn nằm cạnh gạch to ("Mixels") | Trộn sprite khác độ phân giải hoặc scale lẻ `1.5x` và xoay góc thực trên màn `1080p` | Khóa 1 virtual resolution (`320×180` / `480×270`), dùng `PixelPerfectCamera`, vẽ sẵn góc xoay hoặc render qua RenderTexture độ phân giải gốc |
 | Nhân vật/đạn bị chìm vào thảm cỏ hoặc gạch nền khi chiến đấu ("Squint Test Fail") | Tile nền dùng màu bão hòa cao `> 50%` và có viền đậm ngang ngửa nhân vật | Hạ bão hòa nền đất xuống `20–45%`, bỏ viền trên sàn, tăng tương phản sáng/viền màu cho nhân vật & đạn |
 | Bóng đổ trông xám xịt bẩn thỉu và vùng sáng bị bết trắng ("Straight Ramp") | Chỉ tăng/giảm độ sáng `Value` hoặc phủ lớp đen `50% alpha` lên màu gốc | Áp dụng **Hue Shifting** xoay sắc về xanh/tím ở vùng tối và vàng ấm ở vùng sáng |
-| Sprite phồng dẹt như bóng bay thiếu khối ("Pillow Shading" & "Banding") | Tô bóng đồng tâm bám sát theo viền ngoài sprite | Khóa một nguồn sáng định hướng (11h/12h) và phá dải băng `1px` song song viền thành các cụm khối 3D |
+| Sprite phồng dẹt như bóng bay thiếu khối ("Pillow Shading" & "Banding") | Tô bóng đồng tâm bám sát theo viền ngoài sprite | Khóa một nguồn sáng định hướng (directional light 11h/12h) và phá dải băng `1px` song song viền thành các cụm khối 3D |
 
 ## Thông số khởi điểm & Kiểm chứng
 - Palette khởi điểm khuyên dùng: **Endesga 32**, **DawnBringer 32** (`<= 32–64` màu có hue-shift), hoặc các bộ ramp mẫu đã chuẩn hóa trong `assets/references/ref_hex_palettes_swatches.png` (gồm ramp nhân vật *Mistria* và ramp môi trường *Core Keeper* / *Sea of Stars* / *Drova* / *HDR Emissive*).

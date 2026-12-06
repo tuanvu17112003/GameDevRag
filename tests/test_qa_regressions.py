@@ -331,3 +331,21 @@ def test_onnx_embedder_prefers_fp16_on_cuda_and_preserves_cosine_parity(monkeypa
     v_fp32 = emb_fp32.embed(["lam sao de nhan vat dash qua ho sau ma khong ket"])[0]
     cos = sum(a * b for a, b in zip(v_fp16, v_fp32))
     assert cos >= 0.9999
+
+
+def test_25d_playbook_isolation_and_pitfall_raw_token_ranking() -> None:
+    engine = RetrievalEngine(load_settings(), read_only=True)
+    try:
+        r2d = engine.search_playbooks("làm game 2D top-down pixel art camera và tilemap", limit=5)
+        assert r2d["results"][0]["doc_id"] != "pb_pixel_art_25d_urp3d_terrain_and_rigs"
+
+        r25d = engine.search_playbooks("làm game 2.5D địa hình 3D pixel art giống Alabaster Dawn", limit=3)
+        assert r25d["results"][0]["doc_id"] == "pb_pixel_art_25d_urp3d_terrain_and_rigs"
+
+        pf_bleed = engine.search_pitfalls("tile bleed hairline seams between floor tiles", limit=3)
+        assert pf_bleed and "extrude" in f"{pf_bleed[0]['symptom']} {pf_bleed[0]['fix']}".lower()
+
+        pf_pillow = engine.search_pitfalls("pillow shading radial gradient band", limit=3)
+        assert pf_pillow and "light" in f"{pf_pillow[0]['symptom']} {pf_pillow[0]['fix']}".lower()
+    finally:
+        engine.close()
