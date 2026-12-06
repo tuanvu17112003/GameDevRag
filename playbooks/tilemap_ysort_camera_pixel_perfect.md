@@ -59,5 +59,5 @@ public sealed class RoomCameraBoundsAdapter : MonoBehaviour
 
 ## Thông số khởi điểm & Kiểm chứng
 - `PPU`: `16` (hoặc `32`), virtual resolution `320x180` / `480x270` chia chẵn cho `1080p` (`6x` / `4x`).
-- Tầng Sorting Layers gợi ý: `Ground` → `GroundDecal` → `YSortedEntities` → `OverheadCanopy` → `VFX_Overlay`.
+- Tầng Sorting Layers gợi ý: `Ground` → `GroundDecal` → `YSortedEntities` → `OverheadCanopy` → `VFX_Overlay` → `WorldUI`.
 - **Tiêu chí test Play Mode:** (1) Đi vòng quanh gốc cây kiểm tra chuyển layer trước/sau mượt tại đúng chân pivot; (2) Di chuyển camera chéo chậm khắp bản đồ không có vệt hở 1px giữa tile; (3) Bắn đạn qua biên `CameraBounds` không bị cản.

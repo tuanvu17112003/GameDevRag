@@ -2,7 +2,7 @@
 
 Hệ thống RAG + MCP chạy **local-first (Zero-Docker)** chuyên sâu cho phát triển game **2D Top-Down trên Unity 6 (`6000.3`)**, thiết kế theo kiến trúc **3 Tầng tách bạch** để chống ô nhiễm cú pháp Unity đời cũ:
 
-1. **Tầng 1 — Feature Playbook Cards (`playbooks/`):** `33` Playbook Cards chuẩn hóa theo mẫu *Bài toán → Pattern (`Thin MonoBehaviour + ScriptableObject + Plain C#`) → Pitfalls (`120` mục) → Thông số khởi điểm & Kiểm chứng*. Sạch 100% API Unity cũ (kiểm tra tự động bởi `GuardrailValidator`, `33/33 [PASS]` với `0 errors, 0 warnings`).
+1. **Tầng 1 — Feature Playbook Cards (`playbooks/`):** `34` Playbook Cards chuẩn hóa theo mẫu *Bài toán → Pattern (`Thin MonoBehaviour + ScriptableObject + Plain C#`) → Pitfalls (`124` mục) → Thông số khởi điểm & Kiểm chứng*. Sạch 100% API Unity cũ (kiểm tra tự động bởi `GuardrailValidator`, `34/34 [PASS]` với `0 errors, 0 warnings`).
 2. **Tầng 2 — Unity `6000.3` Authoritative API & Manual (Federated Read-Only):** Kết nối chỉ đọc (`?mode=ro`) tới cơ sở dữ liệu `UnityDocs` (`1.113.465` trang qua các nhánh `api`, `manual`, `package`, `portal`) với mặc định `version="6000.3"` (hỗ trợ lọc không làm rơi kết quả `6000.3` Manual khi fallback `OR`).
 3. **Tầng 3 — Primary Evidence Vault & Curated Guides:** `69` tài liệu tổng hợp + `1.238` tài liệu nguồn gốc (`GDC`/`YouTube` transcripts có timestamp, postmortems, Red Blob Games, Aseprite docs, clean C# refs, và subset Unity 6.3 Manual). Tự động gắn cờ `deprecated_warn` cho `39` tài liệu chứa API Unity cũ và tách biệt hoàn toàn khỏi truy vấn mặc định `get_playbook`.
 
@@ -10,11 +10,11 @@ Hệ thống RAG + MCP chạy **local-first (Zero-Docker)** chuyên sâu cho ph�
 
 ## Số liệu kho tri thức & Kết quả kiểm chứng
 
-- **Tổng kho index:** `1.340` documents (`33` playbooks, `69` curated, `1.238` evidence), `12.807` chunks (`100%` parity giữa SQLite, FTS5 và LanceDB; `0` code fence bị gãy), `294` pitfalls có cấu trúc (`120` trong Playbooks), `7` ảnh tham chiếu Pixel Art tại `assets/references/`.
+- **Tổng kho index:** `1.341` documents (`34` playbooks, `69` curated, `1.238` evidence), `12.815` chunks (`100%` parity giữa SQLite, FTS5 và LanceDB; `0` code fence bị gãy), `298` pitfalls có cấu trúc (`124` trong Playbooks), `7` ảnh tham chiếu Pixel Art tại `assets/references/`.
 - **Embedding & Retrieval local:** `BAAI/bge-m3` ONNX (`CUDAExecutionProvider` trên GPU hoặc `CPUExecutionProvider`), kết hợp `SQLite FTS5 BM25` + `Bilingual VI/EN Expander` (bảo toàn tiếng Việt có dấu) + **Hybrid RRF** + cảnh báo ngoài phạm vi (`low_confidence`, `confidence_warning`, `vector_similarity`).
 - **Bộ kiểm thử tự động (`pytest -v`):** **`20 passed`** (bao gồm guardrail, bilingual expander, FTS5 fuzz, cân bằng code fence, `UnityDocs` 6000.3, bounds `read_document`, và thread-safe MCP warm-up).
-- **Kết quả benchmark (`eval/run_eval.py`, 49 câu):**
-  - `playbook` (`n=33` câu tiếng Việt triệu chứng/kiến trúc): **hit@1 `33/33 (100%)`**, **hit@3 `33/33 (100%)`**, **MRR `1.000`**
+- **Kết quả benchmark (`eval/run_eval.py`, 51 câu):**
+  - `playbook` (`n=35` câu tiếng Việt triệu chứng/kiến trúc): **hit@1 `35/35 (100%)`**, **hit@3 `35/35 (100%)`**, **MRR `1.000`**
   - `unity_api` (`n=6` câu `6000.3` API & Package): **hit@1 `6/6 (100%)`**, **MRR `1.000`**
   - `pitfall` (`n=6` câu lỗi kinh điển): **hit@1 `4/6 (67%)`**, **hit@3 `6/6 (100%)`**, **MRR `0.833`**
   - `evidence` (`n=4` câu case study / raw source): **hit@1 `4/4 (100%)`**, **MRR `1.000`**
@@ -24,7 +24,7 @@ Hệ thống RAG + MCP chạy **local-first (Zero-Docker)** chuyên sâu cho ph�
 
 ## Cài đặt nhanh (Quick Start)
 
-> **Lưu ý:** Các file runtime nặng (`data/`, `models/`, `.venv/`) được ignore khỏi Git. Repo chỉ chứa mã nguồn, `33` Playbooks, `7` ảnh tham chiếu PNG, cấu hình, bộ eval và unit tests.
+> **Lưu ý:** Các file runtime nặng (`data/`, `models/`, `.venv/`) được ignore khỏi Git. Repo chỉ chứa mã nguồn, `34` Playbooks, `7` ảnh tham chiếu PNG, cấu hình, bộ eval và unit tests.
 
 ### 1. Tạo môi trường & cài gói (Python `>= 3.11`)
 
@@ -50,7 +50,7 @@ pip install -e ".[dev]"
 $env:GAMEDEV_UNITY_DOCS_DB = "D:\path\to\UnityDocs\data\unity.sqlite3"
 ```
 
-- Nạp `33` Playbook Cards vào SQLite + LanceDB:
+- Nạp `34` Playbook Cards vào SQLite + LanceDB:
 
 ```powershell
 .\.venv\Scripts\gamedev-rag.exe validate-playbooks
@@ -79,7 +79,7 @@ Server sử dụng giao thức `stdio` (`python -m gamedevrag.mcp_server.server`
 - `get_playbook(query, domain=None, unity_version=None, limit=3)` — Truy vấn mặc định Tầng 1 (Playbook + Parent Section + Starting Numbers), kèm `vector_similarity`, `low_confidence`, `confidence_warning`.
 - `lookup_unity_api(query, version="6000.3", kind=None, product=None, limit=5)` — Tra cứu cú pháp C# & Component chính xác từ `UnityDocs`.
 - `read_unity_doc(url, start=0, limit=4)` — Đọc tiếp các chunk của trang Unity Docs.
-- `get_pitfalls(symptom_or_topic, domain=None, limit=8)` — Tra cứu `294` anti-patterns đã cấu trúc hóa.
+- `get_pitfalls(symptom_or_topic, domain=None, limit=8)` — Tra cứu `298` anti-patterns đã cấu trúc hóa.
 - `search_evidence(query, domain=None, unity_version=None, limit=5)` — Đào sâu GDC, Postmortem, thuật toán, Aseprite docs khi cần kiểm chứng; có cờ `low_confidence`.
 - `read_document(doc_id, section_id=None, offset=0, limit=8000)` — Đọc trọn vẹn Playbook Card hoặc tài liệu Evidence (báo `ValueError` nếu `section_id` không tồn tại, kẹp biên `offset`/`limit`).
 - `get_design_reference(topic="all")` — Trả nhanh hex palettes, spatial metrics top-down, Layer 6–18 Day-0 và đường dẫn PNG tham chiếu.
@@ -93,7 +93,7 @@ Server sử dụng giao thức `stdio` (`python -m gamedevrag.mcp_server.server`
 # Chạy toàn bộ test suite (20 tests)
 .\.venv\Scripts\pytest.exe -v
 
-# Kiểm tra guardrails Unity 6000.3 trên Playbooks (33/33)
+# Kiểm tra guardrails Unity 6000.3 trên Playbooks (34/34)
 .\.venv\Scripts\gamedev-rag.exe validate-playbooks
 
 # Nạp lại / cập nhật Playbooks (idempotent)
@@ -148,11 +148,11 @@ claude mcp add --scope user --transport stdio gamedev-rag -- <path-to-GameDevRag
 
 ```text
 config/           settings.yaml, taxonomy.yaml, guardrails.yaml
-playbooks/        33 Feature Playbook Cards chuẩn Unity 6000.3 (Git-tracked)
+playbooks/        34 Feature Playbook Cards chuẩn Unity 6000.3 (Git-tracked)
 sources/          Manifest YAML để nạp thêm nguồn mới
 assets/           7 PNG tham chiếu Pixel Art
 src/gamedevrag/   Core storage (SQLite FTS5 + LanceDB), guardrails, bilingual, federated UnityDocs, retrieval, ingest, MCP, CLI
-eval/             benchmark.jsonl (49 câu), run_eval.py, rerank_ab.py
+eval/             benchmark.jsonl (51 câu), run_eval.py, rerank_ab.py
 tests/            Unit, integration & QA regression tests (pytest)
 data/             gamedev.sqlite3, lancedb/, vault/ (gitignored)
 models/           bge-m3-onnx, bge-reranker-base-onnx (gitignored)

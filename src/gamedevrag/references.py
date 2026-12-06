@@ -63,9 +63,10 @@ _DAY0_UNITY_LAYERS = {
         13: "EnemyHurtbox (trigger)",
         14: "PlayerProjectile",
         15: "EnemyProjectile",
+        16: "Interactable_Pickup (trigger)",
         17: "CameraBounds (all matrix boxes unchecked)",
     },
-    "sorting_layers": ["Ground", "GroundDecal", "YSortedEntities", "OverheadCanopy", "VFX_Overlay"],
+    "sorting_layers": ["Ground", "GroundDecal", "YSortedEntities", "OverheadCanopy", "VFX_Overlay", "WorldUI"],
     "urp_renderer2d": {
         "transparency_sort_mode": "Custom Axis",
         "transparency_sort_axis": [0, 1, 0],

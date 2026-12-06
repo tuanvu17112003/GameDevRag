@@ -17,6 +17,7 @@ _OUT_OF_SCOPE_TECH: frozenset[str] = frozenset(
         "unreal", "ue4", "ue5", "nanite", "lumen", "blueprints",
         "godot", "gdscript", "tilemaplayer", "characterbody2d",
         "roblox", "luau", "gamemaker", "rpgmaker", "blender",
+        "phaser", "cryengine", "pytorch", "cuda", "nextjs",
         "solidity", "ethereum", "erc20", "blockchain", "kubernetes",
     }
 )
@@ -195,6 +196,7 @@ class RetrievalEngine:
         foreign_tech = sorted(q_norm_tokens & _OUT_OF_SCOPE_TECH) if "unity" not in q_norm_tokens else []
         top_has_exact_sym = bool(
             symbol_set_lower
+            and max_vec_sim >= 0.35
             and any(symbol_set_lower & {s.lower() for s in (h.get("symbols_text") or "").split()} for h in top_hits)
         )
         low_confidence = (

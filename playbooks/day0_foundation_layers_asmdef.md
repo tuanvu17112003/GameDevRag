@@ -19,6 +19,11 @@ starting_numbers:
   layer_player_hurtbox: 9
   layer_player_dash: 10
   layer_companion_foot: 11
+  layer_enemy_foot: 12
+  layer_enemy_hurtbox: 13
+  layer_player_projectile: 14
+  layer_enemy_projectile: 15
+  layer_interactable_pickup: 16
   layer_camera_bounds: 17
 ---
 
@@ -31,7 +36,12 @@ Dự án Unity 2D Top-Down nếu không khóa cấu trúc Layer, Assembly Defini
   - `Game.Gameplay`: Movement, Combat, AI, Inventory — tham chiếu `Game.Core`.
   - `Game.UI`: HUD/Menu adapters — chỉ lắng nghe event/state từ `Game.Core`, không sửa biến nội bộ Player.
   - `Game.Tests`: EditMode & PlayMode NUnit tests.
-- **Tách Physics2D Layers (Layer 6–18):** Tách `Walls_Solid` (chặn chân + đạn) khỏi `Pit_Water` (chặn chân đi bộ, cho đạn & `PlayerDash` đi qua), tách `PlayerFoot` (va chạm tường nhỏ ở chân) khỏi `PlayerHurtbox` (trigger thân nhận sát thương), và đưa `CameraBounds` lên Layer 17 bỏ tick mọi va chạm.
+- **Tách Physics2D Layers (User Layers `6–17`) & Layer Collision Matrix chuẩn dự án:**
+  - `6: Walls_Solid` (CompositeCollider2D — chặn chân + đạn + raycast tầm nhìn), `7: Pit_Water` (CompositeCollider2D — chặn đi bộ, cho đạn & `PlayerDash` đi qua).
+  - `8: PlayerFoot` (CircleCollider2D friction `0`), `9: PlayerHurtbox` (Trigger thân), `10: PlayerDash` (chỉ va `Walls_Solid`), `11: CompanionFoot` (bỏ tick va `PlayerFoot` & `EnemyFoot`).
+  - `12: EnemyFoot`, `13: EnemyHurtbox` (Trigger), `14: PlayerProjectile` (Hitbox/đạn Player — chỉ va `EnemyHurtbox`, `Walls_Solid`), `15: EnemyProjectile` (Hitbox/đạn Enemy — chỉ va `PlayerHurtbox`, `Walls_Solid`), `16: Interactable_Pickup` (Trigger), `17: CameraBounds` (`CinemachineConfiner2D` — **bỏ tick toàn bộ matrix**).
+  - Luôn truy cập qua `LayerMask.NameToLayer(...)` trong `PhysicsLayers` (một số tài liệu Tier 3 cũ ghi đảo slot `9`/`12`, chỉ cần thống nhất 1 bảng slot này).
+- **Render / Sorting Layers nền (từ xa → gần):** `Ground` → `GroundDecal` (thảm/bóng chân) → `YSortedEntities` (URP `Renderer2DData` `Transparency Sort Mode = Custom Axis (0, 1, 0)`, Pivot chân `(0.5, 0.0)`, `SortingGroup`) → `OverheadCanopy` → `VFX_Overlay` → `WorldUI` (popup sát thương, thanh máu quái).
 - **Additive Boot Scene + Prefab Variants:** Scene `_Boot` giữ `Persistent_Gameplay` (Player, Camera, HUD, Audio) và load các map `Map_*` theo chế độ Additive. Tạo `PF_Enemy_Base` rồi kế thừa mọi quái bằng **Prefab Variants**.
 
 ```csharp

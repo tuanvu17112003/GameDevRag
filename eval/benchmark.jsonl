@@ -31,6 +31,8 @@
 {"id": "pb31", "mode": "playbook", "query": "thay Resources bằng Addressables đo Memory Profiler và viết unit test NUnit", "expect_doc": "pb_profiling_memory_and_unit_tests"}
 {"id": "pb32", "mode": "playbook", "query": "cấu hình Git LFS Force Text cho Unity và chứng minh Vertical Slice", "expect_doc": "pb_git_lfs_gameci_vertical_slice"}
 {"id": "pb33", "mode": "playbook", "query": "chuẩn bị checklist Steam Deck Verified và khai báo AI Content Survey", "expect_doc": "pb_steamworks_deck_verified_and_launch"}
+{"id": "pb34", "mode": "playbook", "query": "Làm sao để thiết kế hiển thị damage gây ra khi bị đánh trúng cả trên enemy và player", "expect_doc": "pb_combat_damage_numbers_and_feedback"}
+{"id": "pb35", "mode": "playbook", "query": "Khi mới khởi tạo project Unity thì nên xây dựng collider layer render layer các thứ nền như nào cho game 2D top down", "expect_doc": "pb_day0_foundation_layers_asmdef"}
 {"id": "api01", "mode": "unity_api", "query": "Rigidbody2D.linearVelocity", "expect_url_contains": "linearVelocity"}
 {"id": "api02", "mode": "unity_api", "query": "CompositeCollider2D", "expect_url_contains": "CompositeCollider2D"}
 {"id": "api03", "mode": "unity_api", "query": "MaterialPropertyBlock", "expect_url_contains": "MaterialPropertyBlock"}

@@ -41,6 +41,13 @@ def is_fts_stopword(token: str) -> bool:
 
 # Accented Vietnamese phrases (checked on lowercased original text to avoid ASCII collisions)
 ACCENTED_VI_EXPANSIONS: dict[str, str] = {
+    # Day-0 Project Setup & Layers
+    "khởi tạo project": "Day-0 Physics2D Layers Layer Collision Matrix Sorting Layers Renderer2DData Custom Axis asmdef",
+    "mới tạo project": "Day-0 Physics2D Layers Layer Collision Matrix Sorting Layers Renderer2DData Custom Axis asmdef",
+    "hiển thị damage": "floating damage popup WorldSpace TextMeshPro TMP_Text SetText ObjectPool MaterialPropertyBlock hit flash hitstop",
+    "hiển thị sát thương": "floating damage popup WorldSpace TextMeshPro TMP_Text SetText ObjectPool MaterialPropertyBlock hit flash hitstop",
+    "số sát thương": "floating damage popup WorldSpace TextMeshPro TMP_Text SetText ObjectPool",
+    "tối ưu bộ nhớ": "Addressables Memory Profiler ObjectPool zero GC Resources",
     # Unity 2D Top-Down Physics & Movement
     "rơi xuyên": "TilemapCollider2D CompositeCollider2D collision detection layer matrix",
     "xuyên tường": "Rigidbody2D Continuous collision detection TilemapCollider2D",
@@ -86,6 +93,11 @@ ACCENTED_VI_EXPANSIONS: dict[str, str] = {
 
 # Unaccented multi-word Vietnamese triggers
 UNACCENTED_VI_EXPANSIONS: dict[str, str] = {
+    "khoi tao project": "Day-0 Physics2D Layers Layer Collision Matrix Sorting Layers Renderer2DData Custom Axis asmdef",
+    "hien thi damage": "floating damage popup WorldSpace TextMeshPro TMP_Text SetText ObjectPool MaterialPropertyBlock hit flash",
+    "hien thi sat thuong": "floating damage popup WorldSpace TextMeshPro TMP_Text SetText ObjectPool MaterialPropertyBlock hit flash",
+    "so sat thuong": "floating damage popup WorldSpace TextMeshPro TMP_Text SetText ObjectPool",
+    "toi uu bo nho": "Addressables Memory Profiler ObjectPool zero GC Resources",
     "roi xuyen": "TilemapCollider2D CompositeCollider2D collision detection",
     "ket goc": "CircleCollider2D CapsuleCollider2D corner snagging",
     "khong ket": "CircleCollider2D CapsuleCollider2D corner snagging PlayerDash",
@@ -105,6 +117,11 @@ UNACCENTED_VI_EXPANSIONS: dict[str, str] = {
 
 # Domain shorthands & English symptom-to-component expansions
 SYMPTOM_AND_SHORTHAND_EXPANSIONS: dict[str, str] = {
+    "collider layer": "Physics2D Layers Layer Collision Matrix Walls_Solid Pit_Water PlayerFoot PlayerHurtbox CameraBounds",
+    "render layer": "Sorting Layers YSortedEntities Custom Axis Renderer2DData OverheadCanopy WorldUI",
+    "sorting layer": "Sorting Layers YSortedEntities Custom Axis Renderer2DData OverheadCanopy WorldUI",
+    "damage numbers": "floating damage popup WorldSpace TextMeshPro TMP_Text SetText ObjectPool",
+    "floating text": "floating damage popup WorldSpace TextMeshPro TMP_Text SetText ObjectPool",
     "falls through": "TilemapCollider2D CompositeCollider2D collision layer matrix rơi xuyên",
     "diagonal": "Vector2.ClampMagnitude diagonal speed normalize di chuyển chéo",
     "corner snag": "CircleCollider2D CapsuleCollider2D CompositeCollider2D kẹt góc",

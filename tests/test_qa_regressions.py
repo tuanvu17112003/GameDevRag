@@ -12,6 +12,7 @@ from gamedevrag import cli
 from gamedevrag.bilingual import expand_bilingual_query
 from gamedevrag.config import load_settings
 from gamedevrag.mcp_server import server as mcp_server
+from gamedevrag.references import get_design_reference
 from gamedevrag.models import ChunkRecord, DocumentRecord, GuardrailIssue, SectionRecord
 from gamedevrag.retrieval.engine import RetrievalEngine
 from gamedevrag.storage.sqlite_store import SQLiteStore, _safe_fts_query
@@ -232,11 +233,36 @@ def test_live_qa_regressions_against_built_indexes() -> None:
         assert valid_para["results"][0]["doc_id"] == "pb_enemy_ai_fsm_context_steering"
         assert valid_para["low_confidence"] is False
 
+        # Live RAG user questions patched to hit Tier-1 directly
+        dmg_res = eng.search_playbooks(
+            "Làm sao để thiết kế hiển thị damage gây ra khi bị đánh trúng, cả trên enemy cả trên player",
+            limit=3,
+        )
+        assert dmg_res["low_confidence"] is False
+        assert dmg_res["results"][0]["doc_id"] == "pb_combat_damage_numbers_and_feedback"
+
+        day0_res = eng.search_playbooks(
+            "Khi mới khởi tạo project Unity thì nên xây dựng collider layer, render layer các thứ nền như nào cho game 2D top down",
+            limit=3,
+        )
+        assert day0_res["low_confidence"] is False
+        assert day0_res["results"][0]["doc_id"] == "pb_day0_foundation_layers_asmdef"
+
+        mem_res = eng.search_playbooks("tối ưu bộ nhớ thay cho Resources", limit=3)
+        assert mem_res["low_confidence"] is False
+        assert mem_res["results"][0]["doc_id"] == "pb_profiling_memory_and_unit_tests"
+
+        layers_ref = get_design_reference("layers")["data"]
+        assert 16 in layers_ref["physics2d_layers"]
+        assert "WorldUI" in layers_ref["sorting_layers"]
+
         # Out-of-scope engine & non-gamedev queries MUST flag low_confidence
         for oos_q in (
             "Unreal Engine 5 Nanite Lumen setup",
             "Unreal Engine 5 Lumen lighting setup",
             "Godot 4 TileMapLayer collision setup",
+            "PyTorch CUDA mixed precision training",
+            "Phaser 3 arcade physics overlap",
             "Solidity Ethereum smart contract ERC20 gas optimization",
         ):
             oos_res = eng.search_playbooks(oos_q, limit=3)
@@ -246,6 +272,7 @@ def test_live_qa_regressions_against_built_indexes() -> None:
         for oos_ev in (
             "Unreal Engine 5 Nanite Lumen setup",
             "Godot 4 GDScript RPG inventory tutorial",
+            "PyTorch CUDA mixed precision training",
         ):
             ev_oos = eng.search_evidence(oos_ev, limit=3)
             assert ev_oos["low_confidence"] is True, f"Expected low_confidence=True for evidence {oos_ev}"
