@@ -11,6 +11,7 @@ trust_tier: 1
 evidence_ids: [cur_pd_03_topdown_perspective_proportion_and_silhouettes, cur_pd_04_topdown_tilesets_autotiling_and_environments, cur_pd_06_animation_principles_and_topdown_cycles, cur_pd_07_combat_actions_smears_and_pixel_vfx, cur_pd_08_pixel_ui_icons_aseprite_and_engine_pipeline]
 sources:
   - "PixelDrawDocs 03, 04, 06, 07, 08; AdamCYounis; Saint11; Unity 2D Aseprite Importer"
+  - "2024-2026 benchmarks: Fields of Mistria, Core Keeper, Mina the Hollower, Sea of Stars"
 starting_numbers:
   topdown_front_face_ratio: 0.6
   walk_cycle_frames: 4
@@ -28,7 +29,9 @@ Trong pixel art 2D Top-Down 3/4, nhân vật hay gặp cảnh: mặt bẹt 2D nh
 - **Chu kỳ chuyển động & Thời gian không đều (`Non-Uniform ms`):**
   - *Walk/Run (`4/6/8` frames):* Tạo nhịp nhún dọc (`down 1px, down 1px, up 2px`), làm tối tay/chân phía sau 1 nấc màu để tách lớp.
   - *Attack & Smear:* Giữ pose chuẩn bị (`Anticipation 100–200ms`), vung kiếm **Smear frame cực nhanh (`1–2` frame ở `50ms`)**, và giữ `Follow-Through` (`120–250ms`) — không bao giờ giữ Smear frame quá `80ms`.
-- **Autotile sạch cạnh:** Dùng **Wang-16** cho chuyển tiếp nền cỏ/đất; dùng **Blob-47** hoặc **Dual-Grid (15 ô lệch nửa bước)** cho tường, vách đá, sông suối và đường rộng 1 ô.
+- **Biểu cảm mắt & Chém tốc độ cao (*Mistria* / *Core Keeper* / *Mina the Hollower*):** Chọn cỡ mắt theo mật độ sprite (`2×2` cho sprite nhỏ kiểu *Core Keeper*, `3×3` cho `32–48px`, `5×5` cho chibi `64px` kiểu *Fields of Mistria*); dùng lòng trắng dịu `#E2EAF5` thay vì `#FFFFFF` gắt và chuẩn bị sẵn frame **`Blink (50–80ms)`**, **`Hurt (> <)`**, **`3/4 Side Glance`** (`assets/references/ref_anime_eyes_3x3_and_5x5.png`). Đòn đánh dùng **Smear Arc `50ms`** cạnh sắc (`#FFFFFF` ở mép dẫn + 3 bậc giảm độ sáng rõ cụm, không dùng motion blur).
+- **Autotile sạch cạnh:** Dùng **Wang-16** cho chuyển tiếp nền cỏ/đất; dùng **Blob-47** hoặc **Dual-Grid (15 ô lệch nửa bước)** bo cong tự nhiên với mép bóng thành đất cho tường, vách đá, sông suối và đường rộng 1 ô (`assets/references/ref_topdown_3_4_and_autotile.png`).
+- **Bộ PNG tham chiếu trực quan (`assets/references/`):** Tham khảo đầy đủ `ref_chibi_64px_proportions.png`, `ref_hair_clusters_and_equipment.png`, `sample_chibi_knight_64x64.png` (sprite mẫu `64×64` chuẩn `alpha in {0, 255}`, không pixel bán trong suốt), cùng `src/gamedevrag/references.py`.
 - **Pipeline xuất vào Unity `6000.3`:** Nhập thẳng file `.ase`/`.aseprite` qua **`com.unity.2d.aseprite`**, ép Preset `Filter Mode = Point`, `Compression = None`, `Mip Maps = Off`, pivot `(0.5, 0.0)`, và pack tileset với **`1px` extrude viền** (hoặc `SpriteAtlas` có Alpha Dilation).
 
 ## Cạm bẫy của người đi trước (Pitfalls & Anti-patterns)

@@ -10,9 +10,9 @@ Hệ thống RAG + MCP chạy **local-first (Zero-Docker)** chuyên sâu cho ph�
 
 ## Số liệu kho tri thức & Kết quả kiểm chứng
 
-- **Tổng kho index:** `1.341` documents (`34` playbooks, `69` curated, `1.238` evidence), `12.815` chunks (`100%` parity giữa SQLite, FTS5 và LanceDB; `0` code fence bị gãy), `298` pitfalls có cấu trúc (`124` trong Playbooks), `7` ảnh tham chiếu Pixel Art tại `assets/references/`.
+- **Tổng kho index:** `1.341` documents (`34` playbooks, `69` curated, `1.238` evidence), `12.817` chunks (`100%` parity giữa SQLite, FTS5 và LanceDB; `0` code fence bị gãy), `298` pitfalls có cấu trúc (`124` trong Playbooks), `7` ảnh tham chiếu Pixel Art chuẩn 2024–2026 tại `assets/references/`.
 - **Embedding & Retrieval local:** `BAAI/bge-m3` ONNX (`FP16` trên `CUDAExecutionProvider` với `kSameAsRequested` giúp giữ parity `>=0.99999` so với FP32 và tiết kiệm `~2.1 GiB` VRAM, hoặc `INT8` trên `CPU` chỉ `0 MB` VRAM), kết hợp `SQLite FTS5 BM25` + `Bilingual VI/EN Expander` (bảo toàn tiếng Việt có dấu) + **Hybrid RRF** + cảnh báo ngoài phạm vi (`low_confidence`, `confidence_warning`, `vector_similarity`).
-- **Bộ kiểm thử tự động (`pytest -v`):** **`21 passed`** (bao gồm guardrail, bilingual expander, FTS5 fuzz, cân bằng code fence, `UnityDocs` 6000.3, bounds `read_document`, thread-safe MCP warm-up, và FP16/FP32 cosine parity).
+- **Bộ kiểm thử tự động (`pytest -v`):** **`22 passed`** (bao gồm guardrail, bilingual expander, FTS5 fuzz, cân bằng code fence, `UnityDocs` 6000.3, bounds `read_document`, thread-safe MCP warm-up, FP16/FP32 cosine parity, và `7` PNG + palette 2024–2026 trong `assets/references/`).
 - **Kết quả benchmark (`eval/run_eval.py`, 51 câu):**
   - `playbook` (`n=35` câu tiếng Việt triệu chứng/kiến trúc): **hit@1 `35/35 (100%)`**, **hit@3 `35/35 (100%)`**, **MRR `1.000`**
   - `unity_api` (`n=6` câu `6000.3` API & Package): **hit@1 `6/6 (100%)`**, **MRR `1.000`**
@@ -152,7 +152,8 @@ claude mcp add --scope user --transport stdio gamedev-rag -- <path-to-GameDevRag
 config/           settings.yaml, taxonomy.yaml, guardrails.yaml
 playbooks/        34 Feature Playbook Cards chuẩn Unity 6000.3 (Git-tracked)
 sources/          Manifest YAML để nạp thêm nguồn mới
-assets/           7 PNG tham chiếu Pixel Art
+assets/           7 PNG tham chiếu Pixel Art chuẩn 2024-2026 (Mistria, Core Keeper, Sea of Stars, Animal Well, Drova)
+scripts/          generate_references.py (tái tạo bộ PNG tham chiếu pixel-exact)
 src/gamedevrag/   Core storage (SQLite FTS5 + LanceDB), guardrails, bilingual, federated UnityDocs, retrieval, ingest, MCP, CLI
 eval/             benchmark.jsonl (51 câu), run_eval.py, rerank_ab.py
 tests/            Unit, integration & QA regression tests (pytest)

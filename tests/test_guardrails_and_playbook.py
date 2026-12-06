@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+import struct
 from pathlib import Path
 
 from gamedevrag.config import repo_root
@@ -93,3 +95,48 @@ def test_legacy_frontmatter_unquoted_colon_and_repo_filter(tmp_path: Path):
 
     ref = get_design_reference("layers")
     assert 6 in ref["data"]["physics2d_layers"]
+
+
+def test_pixel_art_references_include_all_7_pngs_and_modern_palettes():
+    root = repo_root()
+    refs = get_design_reference("pixel_art_refs", root=root)["data"]
+    assert len(refs) == 7
+    keys = {item["key"] for item in refs}
+    assert {
+        "anime_eyes",
+        "chibi_64px",
+        "hair_equipment",
+        "hex_palettes",
+        "mask_shading",
+        "topdown_autotile",
+        "sample_chibi_knight",
+    } <= keys
+
+    for item in refs:
+        p = Path(item["path"])
+        assert p.is_file(), f"Missing pixel art reference PNG: {p}"
+
+    knight = next(item for item in refs if item["key"] == "sample_chibi_knight")
+    ihdr = Path(knight["path"]).read_bytes()[:24]
+    assert ihdr[:8] == b"\x89PNG\r\n\x1a\n"
+    w, h = struct.unpack(">II", ihdr[16:24])
+    assert (w, h) == (64, 64)
+
+    palettes = get_design_reference("palettes", root=root)["data"]
+    expected_ramps = {
+        "skin_warm",
+        "hair_indigo",
+        "steel_armor",
+        "gold_trim",
+        "crimson_cape",
+        "forest_ground_muted",
+        "cavern_stone_core_keeper",
+        "sea_of_stars_magic",
+        "drova_peat_iron",
+        "hdr_emissive_bloom",
+    }
+    assert expected_ramps <= set(palettes)
+    for ramp_name in expected_ramps:
+        colors = palettes[ramp_name]
+        assert len(colors) >= 4
+        assert all(re.fullmatch(r"#[0-9A-Fa-f]{6}", c) for c in colors)

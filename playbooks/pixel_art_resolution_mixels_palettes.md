@@ -11,6 +11,7 @@ trust_tier: 1
 evidence_ids: [cur_pd_00_master_pixel_art_pipeline_and_resolution, cur_pd_01_pixel_fundamentals_lines_clusters_and_aa, cur_pd_02_color_theory_palettes_and_hue_shifting, cur_pd_12_ready_hex_palettes_and_color_ramps]
 sources:
   - "PixelDrawDocs 00, 01, 02, 12; Slynyrd; Derek Yu; Brandon James Greer; Endesga 32 / DawnBringer 32"
+  - "2024-2026 benchmarks: Fields of Mistria, Core Keeper, Sea of Stars, Animal Well, Drova: Forsaken Kin"
 starting_numbers:
   virtual_res_w: 320
   virtual_res_h: 180
@@ -25,7 +26,8 @@ Game pixel art trông "rẻ tiền" hoặc lộn xộn dù từng sprite vẽ ri
 ## Mẫu thiết kế chuẩn (Pattern: Locked Virtual Grid + Hue-Shifted Ramps + Figure-Ground Separation)
 - **Khóa 1 độ phân giải ảo (`Virtual Resolution`) & tỷ lệ `1:1`:** Chọn `320×180` (6x -> `1080p`), `384×216` (5x), hoặc `480×270` (4x). Mọi tile (`16×16` hoặc `32×32`), nhân vật, VFX, font pixel đều phải cùng mật độ pixel `1x`, **tuyệt đối không** trộn font TrueType HD mịn hoặc phóng `1.5x` cho một prop riêng lẻ.
 - **Kỹ thuật Cluster & Ánh sáng định hướng:** Chọn 1 hướng sáng chung (góc `11 giờ` trên-trái hoặc `12 giờ` từ trên xuống), điêu khắc cụm pixel (*clusters*) theo khối 3D thay vì viền sáng đều quanh chu vi (**Pillow Shading**). Xóa các pixel cầu nối hình chữ L `2×2` (**doubles**) và chỉ đặt AA thủ công bên trong hình, giữ viền ngoài `100%` alpha `255` hoặc `0`.
-- **Hue Shifting & Phân cấp Nền–Nhân vật (`Figure-Ground`):** Khi đi về vùng sáng, dịch Hue `+10°–20°` về phía Vàng ấm; khi vào vùng tối, dịch Hue về Tím/Chàm/Xanh lạnh — không bao giờ kéo thẳng đen/trắng. Giữ nền đất độ bão hòa thấp (`20–45%`, chênh sáng hẹp `5–10%`, **không viền đen**), để dành độ tương phản cao và **Selective Outlining (`sel-out`)** cho nhân vật, đạn và vật tương tác.
+- **Hue Shifting & Value Partitioning (`Figure-Ground`):** Khi đi về vùng sáng, dịch Hue `+10°–20°` về phía Vàng ấm; khi vào vùng tối, dịch Hue về Tím/Chàm/Xanh lạnh — không bao giờ kéo thẳng đen/trắng. Theo chuẩn hiện đại (*Fields of Mistria*, *Core Keeper*, *Drova*), khóa nền đất ở độ bão hòa thấp (`18–35%` đến `45%`, chênh sáng hẹp `5–10%`, **không viền đen**) và dồn độ tương phản cao + **Selective Outlining (`sel-out`)** lên vùng đầu, vai, vũ khí của nhân vật, đạn và vật tương tác.
+- **Hybrid URP 2D Lighting (*Sea of Stars* / *Animal Well* / *Core Keeper*):** Giữ canvas pixel sắc nét ở tỷ lệ nguyên (không xoay/làm mờ pixel), kết hợp thêm **2D Normal Map** (mặt phẳng chuẩn `#8080FF`), **Emissive Mask** (`Bloom >= 1.1` giới hạn trên điểm nhấn ma thuật/sinh học phát sáng như `#00E5FF`, `#39FF9C`) và bóng đổ định lượng theo step ánh sáng (xem `assets/references/ref_mask_shading_vs_pillow.png`).
 
 ## Cạm bẫy của người đi trước (Pitfalls & Anti-patterns)
 | Triệu chứng | Nguyên nhân gốc | Cách sửa chuẩn |
@@ -36,5 +38,5 @@ Game pixel art trông "rẻ tiền" hoặc lộn xộn dù từng sprite vẽ ri
 | Sprite phồng dẹt như bóng bay thiếu khối ("Pillow Shading" & "Banding") | Tô bóng đồng tâm bám sát theo viền ngoài sprite | Khóa một nguồn sáng định hướng (11h/12h) và phá dải băng `1px` song song viền thành các cụm khối 3D |
 
 ## Thông số khởi điểm & Kiểm chứng
-- Palette khởi điểm khuyên dùng: **Endesga 32** hoặc **DawnBringer 32** (`<= 32–64` màu có hue-shift).
-- **Tiêu chí test:** Chuyển ảnh screenshot cảnh game sang **thang xám (grayscale)** và nheo mắt — người chơi phải nhận ra ngay lập tức nhân vật, kẻ địch, đạn và lối đi trong `0.2s`.
+- Palette khởi điểm khuyên dùng: **Endesga 32**, **DawnBringer 32** (`<= 32–64` màu có hue-shift), hoặc các bộ ramp mẫu đã chuẩn hóa trong `assets/references/ref_hex_palettes_swatches.png` (gồm ramp nhân vật *Mistria* và ramp môi trường *Core Keeper* / *Sea of Stars* / *Drova* / *HDR Emissive*).
+- **Tiêu chí test:** Chuyển ảnh screenshot cảnh game sang **thang xám (grayscale — Squint Test)** và kiểm tra ở mức zoom `1×` trên nền cỏ/đá (`assets/references/ref_chibi_64px_proportions.png`) — người chơi phải tách biệt ngay nhân vật, kẻ địch, đạn và lối đi trong `0.2s`.

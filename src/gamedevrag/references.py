@@ -6,20 +6,26 @@ from typing import Any
 from .config import repo_root
 
 _REFERENCE_PNGS = [
-    ("anime_eyes", "assets/references/ref_anime_eyes_3x3_and_5x5.png", "3x3 and 5x5 front-view anime/chibi eye pixel coordinate recipes"),
-    ("chibi_64px", "assets/references/ref_chibi_64px_proportions.png", "64x64 front-view chibi character proportions & silhouette guides"),
-    ("hair_equipment", "assets/references/ref_hair_clusters_and_equipment.png", "Triangular bangs, pauldrons, capes & sword bevel pixel clusters"),
-    ("hex_palettes", "assets/references/ref_hex_palettes_swatches.png", "Hue-shifted hex color ramp swatches"),
-    ("mask_shading", "assets/references/ref_mask_shading_vs_pillow.png", "Directional shift-mask shading vs pillow shading comparison"),
-    ("topdown_autotile", "assets/references/ref_topdown_3_4_and_autotile.png", "3/4 top-down oblique perspective, Y-sort feet pivot & Dual-Grid autotile"),
+    ("anime_eyes", "assets/references/ref_anime_eyes_3x3_and_5x5.png", "2x2/3x3/5x5 anime eye recipes plus Blink (50-80ms), Hurt (> <) & 3/4 side glance"),
+    ("chibi_64px", "assets/references/ref_chibi_64px_proportions.png", "64x64 chibi proportions (4x grid), 1x grass context, grayscale Squint Test & silhouette"),
+    ("hair_equipment", "assets/references/ref_hair_clusters_and_equipment.png", "Tapered hair clusters, pauldron/cape overlap, 3px sword bevel & 50ms smear arc"),
+    ("hex_palettes", "assets/references/ref_hex_palettes_swatches.png", "Hue-shifted hero ramps + 2024-2026 world moods (Mistria, Core Keeper, Sea of Stars, Drova, HDR Emissive)"),
+    ("mask_shading", "assets/references/ref_mask_shading_vs_pillow.png", "Pillow shading bad vs 11h cluster/sel-out vs URP 2D Normal + Emissive + Torch-Lit hybrid"),
+    ("topdown_autotile", "assets/references/ref_topdown_3_4_and_autotile.png", "3/4 top-down oblique (35%/65%), Y-sort curved pivot & organic Dual-Grid (15 tiles replace 47)"),
+    ("sample_chibi_knight", "assets/references/sample_chibi_knight_64x64.png", "64x64 transparent master sprite (strict 0/255 alpha, connected jaw/neck & sel-out armor)"),
 ]
 
 _PALETTE_RAMPS = {
-    "skin_warm": ["#4A2521", "#8C4B3B", "#C87D55", "#F0B584", "#FCE1B8"],
-    "steel_armor": ["#1B1F2E", "#38435C", "#657699", "#9FB2CC", "#DCE8F2"],
-    "gold_trim": ["#472214", "#8F4A18", "#D48824", "#FAD14D", "#FFF6B3"],
-    "forest_ground_muted": ["#1E2924", "#2E4032", "#40593D", "#567048"],
-    "crimson_cape": ["#2B1120", "#61192A", "#9E2634", "#D44848"],
+    "skin_warm": ["#5A2E3E", "#8F4852", "#C4746C", "#F0AD8E", "#FFE0BD"],
+    "hair_indigo": ["#12101F", "#1E1C36", "#2D2E52", "#424875", "#7583B5"],
+    "steel_armor": ["#1B1E2E", "#363F59", "#5B6C8F", "#96ABC7", "#E8F2FF"],
+    "gold_trim": ["#472318", "#7D411C", "#B56C24", "#EBAA34", "#FFF294"],
+    "crimson_cape": ["#300E20", "#59162E", "#8C2238", "#BF3742", "#EB6C5E"],
+    "forest_ground_muted": ["#273A34", "#354F41", "#486649", "#638252"],
+    "cavern_stone_core_keeper": ["#181A24", "#262938", "#383E52", "#4E566E"],
+    "sea_of_stars_magic": ["#1D183D", "#3B2B6E", "#6E479C", "#BF6BB5", "#FFD4A3"],
+    "drova_peat_iron": ["#211B19", "#382F29", "#52493B", "#756A54"],
+    "hdr_emissive_bloom": ["#00E5FF", "#39FF9C", "#FFBE2E", "#FF3B6B"],
 }
 
 _TOP_DOWN_METRICS = {
